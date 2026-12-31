@@ -11,6 +11,7 @@ import { PageSection } from '../components/PageSection';
 import { useLogout, useUpdateProfile } from '../features/auth/useAuthMutations';
 import { type CurrentUser, useCurrentUser } from '../features/auth/useCurrentUser';
 import { UsernameField } from '../features/auth/UsernameField';
+import { InstallAppSection } from '../features/installation/InstallAppSection';
 import { useFormFields } from '../hooks/useFormFields';
 
 const PROFILE_WIDTH_PIXELS = 480;
@@ -53,6 +54,7 @@ export function ProfilePage() {
           <PageSection title="Apariencia">
             <ColorModeSelector />
           </PageSection>
+          <InstallAppSection />
           {logout.isError ? <Alert severity="error">{getErrorMessage(logout.error)}</Alert> : null}
           <Button
             fullWidth

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
+import { listenForInstallPrompt } from './features/installation/installPrompt';
 import { applyInitialColorScheme } from './theme/initialColorScheme';
 
 const rootElement = document.getElementById('root');
@@ -10,6 +11,7 @@ if (!rootElement) {
 }
 
 applyInitialColorScheme();
+listenForInstallPrompt();
 
 createRoot(rootElement).render(
   <StrictMode>
