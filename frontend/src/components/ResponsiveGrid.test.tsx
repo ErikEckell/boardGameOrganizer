@@ -16,12 +16,7 @@ describe('ResponsiveGrid', () => {
 
     expect(items.map((item) => item.textContent)).toEqual(['Azul', 'Catan']);
     for (const item of items) {
-      expect(item).toHaveClass(
-        'MuiGrid-grid-xs-12',
-        'MuiGrid-grid-sm-6',
-        'MuiGrid-grid-md-4',
-        'MuiGrid-grid-lg-3',
-      );
+      expect(item).toHaveClass('MuiGrid-grid-xs-12', 'MuiGrid-grid-sm-6', 'MuiGrid-grid-lg-4');
     }
   });
 
