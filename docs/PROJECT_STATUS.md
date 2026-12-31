@@ -14,6 +14,8 @@ Se actualiza en cada PR.
 - Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
+- Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
+- Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
 
 ## Pendiente de configurar
@@ -42,9 +44,9 @@ La rama `main` tiene una contraseña distinta de las otras dos.
 
 - **Trae:** `bgg_id`, nombre principal, año, nota media, posición en el ranking y si es expansión.
 - **No trae:** nombres en español, portada, descripción, jugadores, duración, dificultad ni a qué juego base pertenece cada expansión.
-- **A tener en cuenta:** 5.504 nombres se repiten, así que el nombre no basta para identificar un juego; hay que mostrar el año. Algunos tienen 255 caracteres, más que los 200 previstos para `game_names.name`.
+- **A tener en cuenta:** 5.504 nombres se repiten, así que el nombre no basta para identificar un juego; hay que mostrar el año. Algunos tienen 255 caracteres, el máximo de `game_names.name`.
 
-Sirve para buscar juegos sin depender de la API. Los datos que faltan necesitan el token.
+Por ahora no se usa. Los datos completos necesitan el token.
 
 ### Token de BGG
 

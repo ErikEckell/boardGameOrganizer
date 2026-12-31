@@ -17,6 +17,13 @@ uv sync
 uv run uvicorn main:app --reload
 ```
 
+Crear las tablas y añadir los juegos de prueba:
+
+```bash
+uv run alembic upgrade head
+uv run python -m app.commands.add_sample_games
+```
+
 Comprobaciones:
 
 ```bash
@@ -44,6 +51,8 @@ npm run format:check
 npm run typecheck
 npm test
 ```
+
+Si cambia la API, `npm run generate:api` actualiza sus tipos en `src/api/schema.ts`.
 
 ## Estado
 
