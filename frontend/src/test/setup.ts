@@ -1,11 +1,14 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
-/** Elements appear in milliseconds, but a busy computer can take much longer. */
-const ELEMENT_WAIT_MILLISECONDS = 4000;
+/** Elements appear in milliseconds, but the first page of a file loads on a busy computer. */
+const ELEMENT_WAIT_MILLISECONDS = 10_000;
 
 configure({ reactStrictMode: true, asyncUtilTimeout: ELEMENT_WAIT_MILLISECONDS });
+
+// jsdom has no layout, so it cannot scroll.
+window.scrollTo = vi.fn();
 
 afterEach(() => {
   cleanup();

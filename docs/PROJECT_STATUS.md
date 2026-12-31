@@ -72,6 +72,13 @@ Se actualiza en cada PR.
 - Logros, definidos en `app/core/achievements.py`. Para añadir uno basta con una línea ahí.
 - Nada de esto se guarda, salvo las reseñas: se calcula al consultarlo.
 
+### Fase 6: cierre (en curso)
+
+- App instalable, con icono propio y a pantalla completa. En el perfil aparece cómo instalarla si el dispositivo lo permite. Necesita conexión.
+- Cada página se descarga al abrirla: la primera carga baja de 225 a 154 kB.
+- Si una página no se puede cargar, la app lo explica y sigue funcionando.
+- Accesibilidad revisada con axe en todas las pantallas, en claro y oscuro. Al cambiar de página se empieza arriba y los lectores de pantalla dicen el título.
+
 ## Pendiente de configurar
 
 | Qué | Estado | Variables |
@@ -82,7 +89,7 @@ Se actualiza en cada PR.
 | Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
 | Tarea diaria de BGG | Pendiente. Una clave larga al azar, solo en Vercel producción | `CRON_SECRET` |
-| Gmail | Falta la dirección. La contraseña de aplicación ya está en Vercel | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
+| Gmail | Pendiente: Gmail rechaza la dirección con la contraseña de aplicación actual. Los correos siguen desactivados | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
 ### Neon
 
@@ -123,7 +130,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 ## Pendiente de desarrollar
 
 - **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
-- **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
+- **Fase 6:** flujos completos con Playwright y README.
 
 Para más adelante:
 

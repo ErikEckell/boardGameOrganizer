@@ -1,11 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { renderWithProviders } from '../test/renderWithProviders';
 import { PageContainer } from './PageContainer';
 
 describe('PageContainer', () => {
   it('shows the title and the action in the header, not in the content', () => {
-    render(
+    renderWithProviders(
       <PageContainer title="Juegos" action={<button>Añadir</button>}>
         <p>Azul</p>
       </PageContainer>,
@@ -22,7 +23,7 @@ describe('PageContainer', () => {
     { title: 'Juegos', expectedTabTitle: 'Juegos · Meeplario' },
     { title: 'Meeplario', expectedTabTitle: 'Meeplario' },
   ])('names the browser tab "$expectedTabTitle"', ({ title, expectedTabTitle }) => {
-    render(<PageContainer title={title}>{null}</PageContainer>);
+    renderWithProviders(<PageContainer title={title}>{null}</PageContainer>);
 
     expect(document.title).toBe(expectedTabTitle);
   });

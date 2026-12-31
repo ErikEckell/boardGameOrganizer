@@ -17,6 +17,6 @@ export default defineConfig({
     pool: 'vmThreads',
     setupFiles: './src/test/setup.ts',
     // The first test of a file also loads its page, which is slow when the computer is busy.
-    testTimeout: 10_000,
+    testTimeout: 20_000,
   },
 });

@@ -2,9 +2,10 @@ import AppBar from '@mui/material/AppBar';
 import Container from '@mui/material/Container';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 
 import { APP_NAME } from '../constants/brand';
+import { usePageArrival } from '../hooks/usePageArrival';
 
 interface PageContainerProps {
   title: string;
@@ -16,6 +17,8 @@ interface PageContainerProps {
 /** Every page uses it, so all titles live in the same header and browser tab format. */
 export function PageContainer({ title, action, children }: PageContainerProps) {
   const documentTitle = title === APP_NAME ? APP_NAME : `${title} · ${APP_NAME}`;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  usePageArrival(titleRef);
 
   return (
     <>
@@ -23,7 +26,14 @@ export function PageContainer({ title, action, children }: PageContainerProps) {
       <AppBar position="sticky" elevation={0}>
         <Container maxWidth="lg">
           <Toolbar disableGutters sx={{ gap: 2 }}>
-            <Typography component="h1" variant="h6" noWrap sx={{ flexGrow: 1 }}>
+            <Typography
+              ref={titleRef}
+              component="h1"
+              variant="h6"
+              noWrap
+              tabIndex={-1}
+              sx={{ flexGrow: 1, outline: 0 }}
+            >
               {title}
             </Typography>
             {action}
