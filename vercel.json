@@ -13,6 +13,7 @@
       "entrypoint": "main:app"
     }
   },
+  "crons": [{ "path": "/api/scheduled-tasks/bgg-links", "schedule": "0 9 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
