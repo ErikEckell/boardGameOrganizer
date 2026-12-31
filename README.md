@@ -26,6 +26,25 @@ uv run mypy .
 uv run pytest
 ```
 
+## Frontend en local
+
+Hace falta Node 24. Con el backend en marcha:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Comprobaciones:
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+```
+
 ## Estado
 
 El proyecto está en construcción. Lo hecho y lo pendiente está en [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Las reglas de trabajo están en [CLAUDE.md](CLAUDE.md).

@@ -9,6 +9,9 @@ Se actualiza en cada PR.
 - Reglas del proyecto en `CLAUDE.md` y ramas `main` y `develop`.
 - Backend con FastAPI, conexión a Neon y revisión de formato, tipos y tests.
 - `GET /api/health`: indica si la base de datos responde.
+- Frontend con React, MUI y TypeScript estricto, y revisión de formato, tipos y tests.
+- Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
+- Pantallas de inicio (provisional) y de página no encontrada.
 
 ## Pendiente de configurar
 
@@ -46,7 +49,7 @@ Antes de publicar hay que cambiar la contraseña de la rama `main`: las ramas `d
 
 ## Pendiente de desarrollar
 
-- **Fase 0:** frontend, themes claro y oscuro, integración continua y primer deploy.
+- **Fase 0:** navegación, integración continua y primer deploy.
 - **Fase 1:** registro con nombre de usuario, login, perfil y recuperación de contraseña.
 - **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
 - **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
@@ -66,4 +69,5 @@ Para más adelante:
 
 ## Problemas conocidos
 
+- ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
 - Falta comprobar que Vercel abra directamente las rutas internas del frontend. Se verá en el primer deploy.
