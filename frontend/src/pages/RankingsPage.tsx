@@ -83,7 +83,11 @@ export function RankingsPage() {
                   name: game.name,
                   value: formatAverage(average_rating),
                   illustration: (
-                    <CoverImage name={game.name} imageUrl={null} size={RANKED_COVER_SIZE} />
+                    <CoverImage
+                      name={game.name}
+                      imageUrl={game.thumbnail_url}
+                      size={RANKED_COVER_SIZE}
+                    />
                   ),
                   to: getGamePath(game.id),
                   ...(scope === PERSONAL_RANKING

@@ -14,7 +14,7 @@ from app.crud.reviews import (
     save_review,
 )
 from app.models.user import User
-from app.schemas.match import NamedItem
+from app.schemas.game import GameReference
 from app.schemas.review import GameReviews, OwnReview, RankedGame, ReviewForm, ReviewSummary
 from app.services.groups import get_group_row
 
@@ -87,7 +87,7 @@ def build_ranking(
     return [
         RankedGame(
             position=row.position,
-            game=NamedItem(id=row.game_id, name=row.name),
+            game=GameReference(id=row.game_id, name=row.name, thumbnail_url=row.thumbnail_url),
             average_rating=row.average_rating,
             review_count=row.review_count,
         )

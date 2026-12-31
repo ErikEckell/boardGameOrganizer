@@ -3,7 +3,14 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from app.core.clock import get_current_time
-from app.core.enums import EmailTemplate, GameList, GroupRole, MatchMode, RateLimitedAction
+from app.core.enums import (
+    EmailTemplate,
+    GameDifficulty,
+    GameList,
+    GroupRole,
+    MatchMode,
+    RateLimitedAction,
+)
 from app.core.errors import ExternalServiceError, ForbiddenError, NotFoundError
 from app.core.security import create_token
 from app.crud.game_lists import list_usernames_by_game
@@ -245,6 +252,7 @@ def suggest_games(
     player_count: int | None,
     available_minutes: int | None,
     match_mode: MatchMode | None,
+    difficulty: GameDifficulty | None,
 ) -> list[GroupGame]:
     """Games to play now, from the person's collection or from everyone's in a group."""
     owner_ids = [user.id]
@@ -258,5 +266,6 @@ def suggest_games(
         player_count=player_count,
         available_minutes=available_minutes,
         match_mode=match_mode,
+        difficulty=difficulty,
     )
     return build_group_games(database_session, rows, owner_ids)

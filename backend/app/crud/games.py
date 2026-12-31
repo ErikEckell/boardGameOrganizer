@@ -15,7 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
-from app.core.enums import GameList, GameNameKind, MatchMode
+from app.core.enums import GameDifficulty, GameList, GameNameKind, MatchMode
 from app.models.game import Game, GameExpansion, GameName
 from app.models.game_lists import GAME_LIST_MODELS
 
@@ -25,6 +25,10 @@ CONTAINS_RELEVANCE = 1
 MINIMUM_SEARCH_SIMILARITY = 0.4
 # The Postgres levenshtein function does not accept longer texts.
 MAXIMUM_LEVENSHTEIN_BYTES = 255
+
+# Complexity of BGG from which a game is no longer easy, and from which it is hard.
+MEDIUM_COMPLEXITY = 2
+HARD_COMPLEXITY = 3
 
 PrimaryName = aliased(GameName)
 
@@ -129,6 +133,17 @@ def list_game_rows_by_id(
     )
 
 
+def _has_difficulty(difficulty: GameDifficulty) -> ColumnElement[bool]:
+    weight = Game.complexity_weight.expression
+    match difficulty:
+        case GameDifficulty.EASY:
+            return weight < MEDIUM_COMPLEXITY
+        case GameDifficulty.MEDIUM:
+            return (weight >= MEDIUM_COMPLEXITY) & (weight < HARD_COMPLEXITY)
+        case GameDifficulty.HARD:
+            return weight >= HARD_COMPLEXITY
+
+
 def list_playable_game_rows(
     database_session: Session,
     *,
@@ -137,6 +152,7 @@ def list_playable_game_rows(
     player_count: int | None,
     available_minutes: int | None,
     match_mode: MatchMode | None,
+    difficulty: GameDifficulty | None,
 ) -> list[GameRow]:
     """Games that fit. An unknown value never leaves a game out, and expansions are not alone."""
     statement = _select_game_rows(user_id).where(
@@ -155,6 +171,10 @@ def list_playable_game_rows(
         statement = statement.where(longest_time <= available_minutes)
     if match_mode is not None:
         statement = statement.where(Game.default_match_mode == match_mode)
+    if difficulty is not None:
+        statement = statement.where(
+            or_(Game.complexity_weight.is_(None), _has_difficulty(difficulty))
+        )
     return _read_game_rows(
         database_session, statement.order_by(func.lower(PrimaryName.name), Game.id)
     )

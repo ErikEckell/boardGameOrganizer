@@ -34,7 +34,11 @@ from app.crud.games import (
     list_game_rows_by_id,
     list_unlinked_game_ids,
 )
-from app.integrations.bgg.client import BggClient, BggUnavailableError
+from app.integrations.bgg.client import (
+    MAXIMUM_GAMES_PER_REQUEST,
+    BggClient,
+    BggUnavailableError,
+)
 from app.integrations.bgg.parser import BggGame, BggSearchResult
 from app.models.bgg_link import BggCandidate, HandWrittenDetails
 from app.models.game import Game, GameName
@@ -57,7 +61,8 @@ from app.services.game_names import find_similar_game_ids
 from app.services.games import get_existing_game, get_game_details, list_summaries_by_id
 from app.services.rate_limits import ensure_attempt_is_allowed, record_attempt
 
-MAXIMUM_SEARCH_RESULTS = 20
+# BGG gives the covers of this many games in a single request.
+MAXIMUM_SEARCH_RESULTS = MAXIMUM_GAMES_PER_REQUEST
 BGG_UNAVAILABLE_MESSAGE = (
     "Por ahora no podemos consultar BoardGameGeek. Puedes añadir el juego a mano."
 )
@@ -91,6 +96,15 @@ def ask_bgg_for(database_session: Session, user: User, client: BggClient | None)
     return client
 
 
+def find_thumbnail_urls(client: BggClient, bgg_ids: Sequence[int]) -> dict[int, str | None]:
+    """The search of BGG has no covers. Without them it is still useful, so nothing fails."""
+    try:
+        games = client.get_games(bgg_ids)
+    except BggUnavailableError:
+        return {}
+    return {game.bgg_id: game.thumbnail_url for game in games}
+
+
 def search_bgg(
     database_session: Session, user: User, client: BggClient | None, name: str
 ) -> list[BggSearchItem]:
@@ -111,15 +125,16 @@ def search_bgg(
         )
 
     best_results = sorted(results, key=get_relevance)[:MAXIMUM_SEARCH_RESULTS]
-    known_games = map_game_ids_by_bgg_id(
-        database_session, [result.bgg_id for result in best_results]
-    )
+    bgg_ids = [result.bgg_id for result in best_results]
+    thumbnail_urls = find_thumbnail_urls(available_client, bgg_ids)
+    known_games = map_game_ids_by_bgg_id(database_session, bgg_ids)
     return [
         BggSearchItem(
             bgg_id=result.bgg_id,
             name=result.name,
             year_published=result.year_published,
             is_expansion=result.is_expansion,
+            thumbnail_url=thumbnail_urls.get(result.bgg_id),
             game_id=known_games.get(result.bgg_id),
         )
         for result in best_results

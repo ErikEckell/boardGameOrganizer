@@ -16,6 +16,7 @@ const AZUL: BggSearchItem = {
   name: 'Azul',
   year_published: 2017,
   is_expansion: false,
+  thumbnail_url: 'https://images.example/azul.png',
   game_id: null,
 };
 const LINKED_AZUL = buildGameDetails({
@@ -60,7 +61,7 @@ afterEach(() => {
 describe('adding a game from BoardGameGeek', () => {
   it('only asks BoardGameGeek when someone wants to, and adds the chosen game', async () => {
     const addGame = receiveForm(() => ({ body: { game: LINKED_AZUL, similar_games: [] } }));
-    const { fetchMock } = openPage('/games/new', {
+    const { container, fetchMock } = openPage('/games/new', {
       'POST /bgg/games': addGame,
       'GET /games/1': { body: LINKED_AZUL },
     });
@@ -69,6 +70,8 @@ describe('adding a game from BoardGameGeek', () => {
     await screen.findByRole('button', { name: SEARCH_IN_BGG });
     expect(fetchMock.mock.calls.some(([url]) => url.includes('/bgg/games'))).toBe(false);
     await press(SEARCH_IN_BGG);
+    await screen.findByRole('button', { name: 'Añadir Azul 2017' });
+    expect(container.querySelector('img')).toHaveAttribute('src', AZUL.thumbnail_url);
     await press('Añadir Azul 2017');
 
     expect(await findPageTitle('Azul')).toBeInTheDocument();

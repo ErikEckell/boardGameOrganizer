@@ -93,6 +93,6 @@ class XmlBggClient:
 
 def build_bgg_client(settings: Settings) -> BggClient | None:
     """Without a token the app still works, but games are only added by hand."""
-    if settings.bgg_api_token is None or not settings.bgg_api_token.get_secret_value().strip():
+    if settings.bgg_token is None or not settings.bgg_token.get_secret_value().strip():
         return None
-    return XmlBggClient(settings.bgg_api_token.get_secret_value().strip())
+    return XmlBggClient(settings.bgg_token.get_secret_value().strip())

@@ -1,7 +1,7 @@
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-const BLOCK_SIZE_PIXELS = 56;
+export const DATE_BLOCK_SIZE = 56;
 const monthFormatter = new Intl.DateTimeFormat('es', { month: 'short' });
 
 interface DateBlockProps {
@@ -20,8 +20,8 @@ export function DateBlock({ date, label, isHighlighted = false }: DateBlockProps
       aria-label={label}
       sx={{
         flexShrink: 0,
-        width: BLOCK_SIZE_PIXELS,
-        minHeight: BLOCK_SIZE_PIXELS,
+        width: DATE_BLOCK_SIZE,
+        minHeight: DATE_BLOCK_SIZE,
         alignSelf: 'start',
         alignItems: 'center',
         justifyContent: 'center',

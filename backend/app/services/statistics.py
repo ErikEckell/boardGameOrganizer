@@ -8,9 +8,9 @@ from app.core.enums import MatchMode
 from app.crud.reviews import count_reviews_by_user
 from app.crud.statistics import (
     CompanionRow,
-    GameNameRow,
     GroupResultRow,
     PlayedMatchRow,
+    UnplayedGameRow,
     count_collection_games,
     list_companion_rows,
     list_group_result_rows,
@@ -18,6 +18,7 @@ from app.crud.statistics import (
     list_unplayed_game_rows,
 )
 from app.models.user import User
+from app.schemas.game import GameReference
 from app.schemas.match import NamedItem
 from app.schemas.statistics import (
     AchievementProgress,
@@ -60,7 +61,11 @@ def rank_played_games(rows: Sequence[PlayedMatchRow]) -> list[PlayedGame]:
         rows_by_game.setdefault(row.game_id, []).append(row)
     games = [
         PlayedGame(
-            game=NamedItem(id=game_id, name=game_rows[0].game_name),
+            game=GameReference(
+                id=game_id,
+                name=game_rows[0].game_name,
+                thumbnail_url=game_rows[0].thumbnail_url,
+            ),
             match_count=len(game_rows),
             win_count=sum(row.is_winner for row in game_rows),
             best_score=max(
@@ -82,7 +87,7 @@ def calculate_personal_statistics(
     all_rows: Sequence[PlayedMatchRow],
     year: int | None,
     companions: Sequence[CompanionRow],
-    unplayed_games: Sequence[GameNameRow],
+    unplayed_games: Sequence[UnplayedGameRow],
 ) -> PersonalStatistics:
     """The rows go from the oldest to the most recent. Years are listed from all of them."""
     rows = filter_by_year(all_rows, year)
@@ -106,7 +111,10 @@ def calculate_personal_statistics(
         frequent_companions=[
             Companion(name=row.name, match_count=row.match_count) for row in companions
         ],
-        unplayed_games=[NamedItem(id=row.game_id, name=row.name) for row in unplayed_games],
+        unplayed_games=[
+            GameReference(id=row.game_id, name=row.name, thumbnail_url=row.thumbnail_url)
+            for row in unplayed_games
+        ],
         years=sorted({row.played_on.year for row in all_rows}, reverse=True),
     )
 

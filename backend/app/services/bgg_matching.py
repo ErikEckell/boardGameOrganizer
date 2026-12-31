@@ -39,6 +39,14 @@ def find_identical_results(name: str, results: Sequence[BggSearchResult]) -> lis
     return [result for result in results if normalize_name(result.name) == normalize_name(name)]
 
 
+def prefer_same_year(
+    year_published: int | None, results: Sequence[BggSearchResult]
+) -> list[BggSearchResult]:
+    """Tells apart games with the same name. If the year does not decide, all of them stay."""
+    same_year = [result for result in results if result.year_published == year_published]
+    return same_year if year_published is not None and len(same_year) == 1 else list(results)
+
+
 def find_similar_results(name: str, results: Sequence[BggSearchResult]) -> list[BggSearchResult]:
     """Most similar first. "Poker 2" is never "Poker", but "Poker II" could be "Poker 2"."""
     comparable_name = write_numbers_as_digits(name)

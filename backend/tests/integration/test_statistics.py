@@ -55,10 +55,10 @@ def test_statistics_only_count_the_matches_someone_played(
         {"name": "Luis", "match_count": 2},
         {"name": "erik", "match_count": 1},
     ]
-    assert general["unplayed_games"] == [{"id": unplayed, "name": "Scythe"}]
+    assert general["unplayed_games"] == [{"id": unplayed, "name": "Scythe", "thumbnail_url": None}]
     assert general["most_played_games"] == [
         {
-            "game": {"id": azul, "name": "Azul"},
+            "game": {"id": azul, "name": "Azul", "thumbnail_url": None},
             "match_count": 2,
             "win_count": 1,
             "best_score": 61.5,

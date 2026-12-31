@@ -8,7 +8,7 @@ import { MatchCard } from './MatchCard';
 import { useMatches } from './useMatches';
 
 const VISIBLE_MATCHES = 3;
-const CARD_HEIGHT_PIXELS = 136;
+const CARD_HEIGHT_PIXELS = 160;
 
 /** An extra on the home page, so without matches, or if they fail, it takes no space. */
 export function RecentMatches() {

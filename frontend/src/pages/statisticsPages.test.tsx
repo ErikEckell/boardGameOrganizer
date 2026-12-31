@@ -19,20 +19,25 @@ const NO_REVIEWS = {
   has_more: false,
 };
 
+const AZUL = { id: 1, name: 'Azul', thumbnail_url: 'https://images.example/azul.png' };
+const BRASS = { id: 2, name: 'Brass', thumbnail_url: null };
+
+function listCoverAddresses(container: HTMLElement) {
+  return [...container.querySelectorAll('img')].map(({ src }) => src);
+}
+
 const PLAYED = buildStatistics({
   match_count: 3,
   distinct_game_count: 1,
   minutes_played: 90,
   competitive: { match_count: 3, win_count: 1, win_percentage: 33 },
   best_win_streak: 1,
-  most_played_games: [
-    { game: { id: 1, name: 'Azul' }, match_count: 3, win_count: 1, best_score: 61.5 },
-  ],
+  most_played_games: [{ game: AZUL, match_count: 3, win_count: 1, best_score: 61.5 }],
   frequent_companions: [
     { name: 'Luis', match_count: 2 },
     { name: 'Luis', match_count: 1 },
   ],
-  unplayed_games: [{ id: 2, name: 'Scythe' }],
+  unplayed_games: [{ id: 2, name: 'Scythe', thumbnail_url: null }],
   years: [2026, 2025],
 });
 
@@ -133,8 +138,8 @@ describe('RankingsPage', () => {
       'GET /rankings/personal': { body: [] },
       'GET /rankings/groups/1': {
         body: [
-          { position: 1, game: { id: 1, name: 'Azul' }, average_rating: 8, review_count: 1 },
-          { position: 1, game: { id: 2, name: 'Brass' }, average_rating: 8, review_count: 2 },
+          { position: 1, game: AZUL, average_rating: 8, review_count: 1 },
+          { position: 1, game: BRASS, average_rating: 8, review_count: 2 },
         ],
       },
     });
@@ -145,6 +150,7 @@ describe('RankingsPage', () => {
 
     const list = await screen.findByRole('list', { name: 'Ranking de juegos' });
     expect(within(list).getAllByText('1')).toHaveLength(2);
+    expect(listCoverAddresses(list)).toEqual([AZUL.thumbnail_url]);
     expect(within(list).getByRole('link', { name: /Brass/ })).toHaveAttribute('href', '/games/2');
     expect(within(list).getByText('2 reseñas')).toBeInTheDocument();
   });
