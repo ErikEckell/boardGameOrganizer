@@ -218,7 +218,7 @@ describe('JoinGroupPage', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo una cuenta' }));
     await fillField('Correo', ERIK.email);
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('button', { name: 'Unirme' })).toBeInTheDocument();
   });
@@ -260,10 +260,17 @@ describe('SuggestionsPage', () => {
     await fillField('Minutos que tienen', '0');
     await userEvent.click(screen.getByRole('combobox', { name: 'Cómo se juega' }));
     await userEvent.click(screen.getByRole('option', { name: 'Cooperativo' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'Dificultad' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Fácil' }));
 
     await waitFor(() => {
-      expect(suggest.mock.lastCall?.[1].toString()).toBe('group_id=1&players=4&mode=cooperative');
+      expect(suggest.mock.lastCall?.[1].toString()).toBe(
+        'group_id=1&players=4&mode=cooperative&difficulty=easy',
+      );
     });
+    expect(
+      screen.getByText('También aparecen los juegos sin dificultad conocida.'),
+    ).toBeInTheDocument();
   });
 
   it('chooses another game each time', async () => {

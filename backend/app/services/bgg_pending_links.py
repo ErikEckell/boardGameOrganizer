@@ -20,6 +20,7 @@ from app.services.bgg_matching import (
     can_be_same_players,
     find_identical_results,
     find_similar_results,
+    prefer_same_year,
 )
 
 MAXIMUM_GAMES_PER_RUN = 8
@@ -42,7 +43,9 @@ def check_pending_game(
     """BGG is asked first, so nobody waits for its answers to change the game."""
     game_id, name = row.game.id, row.name
     results = client.search(name)
-    identical_results = find_identical_results(name, results)
+    identical_results = prefer_same_year(
+        row.game.year_published, find_identical_results(name, results)
+    )
     is_unique = len(identical_results) == 1
     possible_results = (identical_results or find_similar_results(name, results))[
         :MAXIMUM_CANDIDATES

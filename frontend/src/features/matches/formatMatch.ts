@@ -15,9 +15,13 @@ export function formatIsoDate(date: Date): string {
   return `${String(date.getFullYear())}-${month}-${day}`;
 }
 
-export function formatMatchDate(isoDate: string): string {
+export function parseMatchDate(isoDate: string): Date {
   // With a time but no zone, it is read as a day in this device.
-  return dateFormatter.format(new Date(`${isoDate}T00:00:00`));
+  return new Date(`${isoDate}T00:00:00`);
+}
+
+export function formatMatchDate(isoDate: string): string {
+  return dateFormatter.format(parseMatchDate(isoDate));
 }
 
 export function formatPlayers(players: readonly Pick<MatchPlayer, 'name'>[]): string {

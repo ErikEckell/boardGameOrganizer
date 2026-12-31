@@ -4,7 +4,9 @@ import Stack from '@mui/material/Stack';
 import { useState } from 'react';
 
 import { ChipSelector } from '../../components/ChipSelector';
+import { MeepleIcon } from '../../components/MeepleIcon';
 import { NameFormDialog } from '../../components/NameFormDialog';
+import { getPieceColor } from '../../theme/pieceColors';
 import type { AvailablePlayer } from './matchTypes';
 import { useAddGuest } from './useMatchMutations';
 
@@ -39,6 +41,7 @@ export function PlayerPicker({ availablePlayers, selectedPlayers, onChange }: Pl
         options={players.map(({ player_id, name, is_current_user }) => ({
           value: player_id,
           label: is_current_user ? `${name} (tú)` : name,
+          icon: <MeepleIcon style={{ color: getPieceColor(name) }} />,
         }))}
         selectedValues={selectedIds}
         onToggle={(playerId) => {

@@ -3,6 +3,8 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError, UNAUTHORIZED_STATUS } from './httpClient';
 
 export const CURRENT_USER_QUERY_KEY = ['current-user'] as const;
+/** True after logging out on purpose, which is not the same as a session that ended by itself. */
+export const HAS_LOGGED_OUT_QUERY_KEY = ['has-logged-out'] as const;
 
 const FIRST_SERVER_ERROR_STATUS = 500;
 const MAXIMUM_RETRIES = 2;

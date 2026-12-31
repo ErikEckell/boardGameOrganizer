@@ -1,4 +1,4 @@
-import AddCircleIcon from '@mui/icons-material/AddCircle';
+import AddIcon from '@mui/icons-material/Add';
 import CasinoIcon from '@mui/icons-material/Casino';
 import GroupsIcon from '@mui/icons-material/Groups';
 import HomeIcon from '@mui/icons-material/Home';
@@ -23,7 +23,7 @@ export const NAVIGATION_DESTINATIONS: readonly NavigationDestination[] = [
     label: 'Registrar partida',
     shortLabel: 'Registrar',
     path: ROUTE_PATHS.recordMatch,
-    Icon: AddCircleIcon,
+    Icon: AddIcon,
     isMainAction: true,
   },
   { label: 'Grupos', shortLabel: 'Grupos', path: ROUTE_PATHS.groups, Icon: GroupsIcon },

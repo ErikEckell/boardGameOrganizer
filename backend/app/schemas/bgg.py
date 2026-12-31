@@ -20,6 +20,7 @@ class BggSearchItem(BaseModel):
     name: str
     year_published: int | None
     is_expansion: bool
+    thumbnail_url: str | None
     game_id: int | None
     """The game of the catalog, if someone already added it."""
 

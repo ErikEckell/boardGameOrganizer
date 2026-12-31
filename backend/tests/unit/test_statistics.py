@@ -26,6 +26,7 @@ def build_row(match_id: int, **changes: Any) -> PlayedMatchRow:
         "duration_minutes": None,
         "is_winner": False,
         "score": None,
+        "thumbnail_url": None,
         **changes,
     }
     return PlayedMatchRow(**values)

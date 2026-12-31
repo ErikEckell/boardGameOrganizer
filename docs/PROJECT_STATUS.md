@@ -15,10 +15,13 @@ Se actualiza en cada PR.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
 - Encabezado fijo con el título de cada página, dentro de `PageContainer`.
-- Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
+- Lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
 - Integración continua con GitHub Actions: formato, lint, tipos, tests y build en cada PR.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
+- Aspecto propio en toda la app: títulos con Gabarito, un meeple de color para cada persona y una caja con sus iniciales para cada juego sin portada. Los colores salen del nombre (`theme/pieceColors.ts`), así que no se guardan.
+- Inicio con acceso a ¿Qué jugamos hoy?, las últimas partidas, atajos y los números propios.
+- Botón para volver en las páginas que no están en la navegación, porque la app instalada no tiene los del navegador.
 
 ### Fase 1: usuarios
 
@@ -28,8 +31,9 @@ Se actualiza en cada PR.
 - Recuperación de contraseña con un enlace de un solo uso que dura 1 hora y cierra las demás sesiones.
 - Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
 - Una sola función, `send_email`, envía cualquier correo a partir de una plantilla de `app/integrations/email/templates/`. Para uno nuevo se añade el archivo y su nombre en `EmailTemplate`.
-- Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
-- Toda la app pide una cuenta, también la API de juegos. Al entrar se vuelve a donde se iba. Solo se ven sin cuenta el acceso y las invitaciones.
+- Portada de la app (`WelcomePage`) al abrirla sin sesión y al cerrar sesión, con crear cuenta e iniciar sesión.
+- Pantallas para crear la cuenta, iniciar sesión, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
+- Toda la app pide una cuenta, también la API de juegos. Al entrar se vuelve a donde se iba. Solo se ven sin cuenta la portada, el acceso y las invitaciones.
 - Pantalla de acceso propia, sin menú: el meeple avanza una casilla por cada campo completado.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
 - Los correos se envían con Gmail en producción. En local están desactivados (`EMAIL_DELIVERY`).
@@ -43,16 +47,17 @@ Se actualiza en cada PR.
 - Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
-- Datos de BGG: búsqueda, portada, descripción, mecánicas, dificultad y nota media. Está hecho y probado con respuestas de ejemplo, y apagado hasta tener el token.
+- Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
+- Logo oficial "Powered by BGG", con su versión para el modo oscuro (`PoweredByBgg`), donde aparecen sus datos.
 - Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
-- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
+- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico, usa el año si el nombre se repite y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
 
 ### Fase 3: grupos
 
 - Grupos con un administrador. Si sale, el puesto pasa a quien lleva más tiempo, y un grupo vacío desaparece.
 - Invitación con un enlace que dura 7 días y se puede anular, para compartir o enviar por correo.
 - Lista del grupo: cada juego aparece una vez, con quiénes lo tienen. Igual con los deseos, y avisa si alguien ya tiene el juego.
-- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo y el modo, o uno al azar. La dificultad se añadirá con los datos de BGG.
+- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo, el modo y la dificultad, o uno al azar. Fácil es menos de 2 sobre 5 en BGG, media de 2 a 3 y difícil desde 3. Lo que no se sabe nunca descarta un juego.
 
 ### Fase 4: partidas
 
@@ -89,7 +94,7 @@ Se actualiza en cada PR.
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
-| Token de BGG | Pendiente | `BGG_API_TOKEN` |
+| Token de BGG | Hecho en local y en Vercel producción | `BGG_TOKEN` |
 | Tarea diaria de BGG | Hecho en Vercel producción. Trabaja cuando exista el token | `CRON_SECRET` |
 | Gmail | Hecho en Vercel producción | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
@@ -118,7 +123,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 1. Entrar en `https://boardgamegeek.com/applications` y crear una aplicación **no comercial**.
 2. Esperar la aprobación.
 3. Pulsar **Tokens** junto a la aplicación y crear uno.
-4. Guardarlo como `BGG_API_TOKEN` en `backend/.env` y en Vercel. Nunca en el repo.
+4. Guardarlo como `BGG_TOKEN` en `backend/.env` y en Vercel. Nunca en el repo.
 5. Leer los términos vigentes: guardar datos, límites de consultas y logo "Powered by BGG".
 
 ### Gmail
@@ -130,8 +135,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 5. En Vercel, solo en producción: `EMAIL_DELIVERY=smtp` y `APP_BASE_URL` con la dirección de la app. En local, `EMAIL_DELIVERY=console` muestra los correos en la terminal, sin enviarlos.
 
 ## Pendiente de desarrollar
-
-- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
 
 Para más adelante:
 
@@ -146,6 +149,7 @@ Para más adelante:
 ## Problemas conocidos
 
 - BGG busca por fragmentos del nombre. Si se escribe mal ("Asul"), no encuentra nada, y la app pide revisar cómo se escribe.
+- La tarea diaria completa unos 4 juegos por ejecución, porque espera 5 segundos entre consultas a BGG. El resto queda para el día siguiente.
 - La tarea diaria solo corre en producción, así que falta comprobarla después de publicar.
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
 - Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.

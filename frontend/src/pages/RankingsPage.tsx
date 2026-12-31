@@ -2,6 +2,7 @@ import Stack from '@mui/material/Stack';
 import { useSearchParams } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
+import { CoverImage } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
 import { PageContainer } from '../components/PageContainer';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -18,6 +19,7 @@ import {
 } from '../features/reviews/useReviews';
 import { parseId } from '../routes/useNumericParameter';
 
+const RANKED_COVER_SIZE = 44;
 const SCOPE_PARAMETER = 'of';
 const SCOPE_HELP_TEXTS = {
   [PERSONAL_RANKING]: 'Según tus notas.',
@@ -42,7 +44,7 @@ export function RankingsPage() {
 
   return (
     <PageContainer title="Rankings">
-      <Stack spacing={3}>
+      <Stack spacing={3} sx={{ maxWidth: 'sm' }}>
         <SelectField
           label="Ranking de"
           options={[
@@ -80,6 +82,13 @@ export function RankingsPage() {
                   position,
                   name: game.name,
                   value: formatAverage(average_rating),
+                  illustration: (
+                    <CoverImage
+                      name={game.name}
+                      imageUrl={game.thumbnail_url}
+                      size={RANKED_COVER_SIZE}
+                    />
+                  ),
                   to: getGamePath(game.id),
                   ...(scope === PERSONAL_RANKING
                     ? {}

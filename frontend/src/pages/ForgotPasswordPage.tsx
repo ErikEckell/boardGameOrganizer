@@ -10,7 +10,7 @@ export function ForgotPasswordPage() {
   const requestReset = useRequestPasswordReset();
   const { values, getFieldProps } = useFormFields({ email: '' }, requestReset.error);
 
-  const loginLink = <TextLink to={ROUTE_PATHS.login}>Volver a entrar</TextLink>;
+  const loginLink = <TextLink to={ROUTE_PATHS.login}>Volver a iniciar sesión</TextLink>;
 
   if (requestReset.isSuccess) {
     return (

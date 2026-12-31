@@ -18,12 +18,12 @@ export function LoginPage() {
 
   return (
     <AccessContainer
-      title="Entrar"
+      title="Iniciar sesión"
       description="Tus juegos y partidas te esperan."
       fieldValues={Object.values(values)}
     >
       <Form
-        submitLabel="Entrar"
+        submitLabel="Iniciar sesión"
         isSubmitting={login.isPending}
         error={login.error}
         footer={

@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.enums import GameNameKind
-from app.models.game import GameName
+from app.models.game import Game, GameName
 from app.models.review import Review
 from app.models.user import User
 
@@ -25,6 +25,7 @@ class RankedGameRow:
     position: int
     game_id: int
     name: str
+    thumbnail_url: str | None
     average_rating: float
     review_count: int
 
@@ -105,6 +106,7 @@ def list_ranked_game_rows(
             position,
             considered_reviews.c.game_id,
             GameName.name,
+            Game.thumbnail_url,
             func.avg(considered_reviews.c.rating),
             review_count,
         )
@@ -113,12 +115,13 @@ def list_ranked_game_rows(
             (GameName.game_id == considered_reviews.c.game_id)
             & (GameName.kind == GameNameKind.PRIMARY),
         )
-        .group_by(considered_reviews.c.game_id, GameName.name)
+        .join(Game, Game.id == considered_reviews.c.game_id)
+        .group_by(considered_reviews.c.game_id, GameName.name, Game.thumbnail_url)
         .order_by(position, func.lower(GameName.name))
         .limit(limit)
     )
     return [
-        RankedGameRow(row[0], row[1], row[2], float(row[3]), row[4])
+        RankedGameRow(row[0], row[1], row[2], row[3], float(row[4]), row[5])
         for row in database_session.execute(statement)
     ]
 

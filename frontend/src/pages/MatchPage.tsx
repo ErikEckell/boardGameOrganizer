@@ -1,4 +1,9 @@
+import CasinoIcon from '@mui/icons-material/CasinoOutlined';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import EventIcon from '@mui/icons-material/Event';
+import ExtensionIcon from '@mui/icons-material/Extension';
+import GroupsIcon from '@mui/icons-material/Groups';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -10,6 +15,9 @@ import { Link, useNavigate } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { CoverImage } from '../components/CoverImage';
+import { type Fact, FactList } from '../components/FactList';
+import { MeepleRow } from '../components/MeepleRow';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -26,38 +34,66 @@ import type { MatchPlayer, MatchSide, MatchSummary } from '../features/matches/m
 import { useMatch } from '../features/matches/useMatches';
 import { useDeleteMatch } from '../features/matches/useMatchMutations';
 import { useNumericParameter } from '../routes/useNumericParameter';
+import { getPieceColor } from '../theme/pieceColors';
 
+const COVER_SIZE = 96;
+
+/** The winners wear the color of the app, so they are seen before reading. */
 function SideCard({ side, onInvite }: { side: MatchSide; onInvite: (guest: MatchPlayer) => void }) {
+  const mutedColor = side.is_winner ? 'inherit' : 'textSecondary';
   return (
-    <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardContent>
-        <Typography component="h3" variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
+    <Card
+      variant="outlined"
+      sx={{
+        height: '100%',
+        ...(side.is_winner
+          ? {
+              backgroundColor: 'primary.main',
+              borderColor: 'primary.main',
+              color: 'primary.contrastText',
+            }
+          : {}),
+      }}
+    >
+      <CardContent component={Stack} spacing={0.5}>
+        <MeepleRow
+          colors={side.players.map(({ name }) =>
+            side.is_winner ? 'currentColor' : getPieceColor(name),
+          )}
+          size={36}
+        />
+        <Typography component="h3" variant="h6" sx={{ overflowWrap: 'anywhere' }}>
           {side.name ?? formatPlayers(side.players)}
         </Typography>
         {side.name === null ? null : (
-          <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+          <Typography variant="body2" color={mutedColor} sx={{ overflowWrap: 'anywhere' }}>
             {formatPlayers(side.players)}
           </Typography>
         )}
         {side.is_winner ? (
           <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-            <EmojiEventsIcon color="secondary" fontSize="small" />
-            <Typography variant="body2">{side.players.length > 1 ? 'Ganaron' : 'Ganó'}</Typography>
+            <EmojiEventsIcon fontSize="small" />
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {side.players.length > 1 ? 'Ganaron' : 'Ganó'}
+            </Typography>
           </Stack>
         ) : null}
         {side.score === null ? null : (
-          <Typography variant="body2">Puntaje: {formatScore(side.score)}</Typography>
+          <Typography variant="body2" color={mutedColor}>
+            Puntaje: {formatScore(side.score)}
+          </Typography>
         )}
         {side.players
           .filter(({ can_invite }) => can_invite)
           .map((guest) => (
             <Button
               key={guest.player_id}
-              color="secondary"
+              color={side.is_winner ? 'inherit' : 'secondary'}
+              variant="outlined"
               onClick={() => {
                 onInvite(guest);
               }}
-              sx={{ marginTop: 1 }}
+              sx={{ alignSelf: 'start' }}
             >
               Invitar a {guest.name}
             </Button>
@@ -67,13 +103,17 @@ function SideCard({ side, onInvite }: { side: MatchSide; onInvite: (guest: Match
   );
 }
 
-function listFacts(match: MatchSummary): string[] {
+function listFacts(match: MatchSummary): Fact[] {
   return [
-    formatMatchDate(match.played_on),
-    MATCH_MODE_LABELS[match.mode],
-    match.duration_minutes === null ? null : `${String(match.duration_minutes)} min`,
-    match.group ? `En ${match.group.name}` : null,
-    match.expansions.length > 0 ? `Con ${formatPlayers(match.expansions)}` : null,
+    { Icon: EventIcon, text: formatMatchDate(match.played_on) },
+    { Icon: CasinoIcon, text: MATCH_MODE_LABELS[match.mode] },
+    match.duration_minutes === null
+      ? null
+      : { Icon: ScheduleIcon, text: `${String(match.duration_minutes)} min` },
+    match.group ? { Icon: GroupsIcon, text: `En ${match.group.name}` } : null,
+    match.expansions.length > 0
+      ? { Icon: ExtensionIcon, text: `Con ${formatPlayers(match.expansions)}` }
+      : null,
   ].filter((fact) => fact !== null);
 }
 
@@ -85,11 +125,10 @@ function MatchDetails({ match }: { match: MatchSummary }) {
 
   return (
     <>
-      <Stack spacing={0.5} sx={{ marginBottom: 3, alignItems: 'start' }}>
-        {listFacts(match).map((fact) => (
-          <Typography key={fact}>{fact}</Typography>
-        ))}
-        <Box>
+      <Stack direction="row" spacing={2} sx={{ marginBottom: 3 }}>
+        <CoverImage name={match.game.name} imageUrl={match.game.thumbnail_url} size={COVER_SIZE} />
+        <Box sx={{ minWidth: 0 }}>
+          <FactList facts={listFacts(match)} />
           <TextLink to={getGamePath(match.game.id)}>Ver el juego</TextLink>
         </Box>
       </Stack>

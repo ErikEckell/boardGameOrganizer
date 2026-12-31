@@ -11,8 +11,8 @@ interface ColumnSpans {
   lg?: ColumnSpan;
 }
 
-/** One card per row on phones, two on tablets, three on laptops and four on wide screens. */
-const CARD_COLUMN_SPANS: ColumnSpans = { xs: 12, sm: 6, md: 4, lg: 3 };
+/** One card per row on phones, two on tablets and three on laptops, so names fit in one line. */
+const CARD_COLUMN_SPANS: ColumnSpans = { xs: 12, sm: 6, lg: 4 };
 
 interface ResponsiveGridProps {
   children: ReactNode;

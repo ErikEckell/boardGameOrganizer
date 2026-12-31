@@ -1,4 +1,4 @@
-import type { GameSummary, MatchMode } from './gameTypes';
+import type { GameDifficulty, GameSummary, MatchMode } from './gameTypes';
 
 export const MATCH_MODE_LABELS: Record<MatchMode, string> = {
   competitive: 'Competitivo',
@@ -10,6 +10,12 @@ export const MATCH_MODE_OPTIONS: readonly { value: MatchMode; label: string }[] 
   { value: 'competitive', label: MATCH_MODE_LABELS.competitive },
   { value: 'cooperative', label: MATCH_MODE_LABELS.cooperative },
   { value: 'team_based', label: MATCH_MODE_LABELS.team_based },
+];
+
+export const GAME_DIFFICULTY_OPTIONS: readonly { value: GameDifficulty; label: string }[] = [
+  { value: 'easy', label: 'Fácil' },
+  { value: 'medium', label: 'Media' },
+  { value: 'hard', label: 'Difícil' },
 ];
 
 /** Returns null when nothing is known, so the caller can leave the detail out. */
@@ -34,11 +40,26 @@ export function formatRange(
   return `${String(minimum)} a ${String(maximum)} ${pluralUnit}`;
 }
 
+export const EXPANSION_LABEL = 'Expansión';
+
+export function formatPlayerRange(game: GameSummary): string | null {
+  return formatRange(game.minimum_players, game.maximum_players, 'jugador', 'jugadores');
+}
+
+export function formatPlayingTimeRange(game: GameSummary): string | null {
+  return formatRange(
+    game.minimum_playing_minutes,
+    game.maximum_playing_minutes,
+    'minuto',
+    'minutos',
+  );
+}
+
 export function formatGameDetails(game: GameSummary): string[] {
   return [
-    formatRange(game.minimum_players, game.maximum_players, 'jugador', 'jugadores'),
-    formatRange(game.minimum_playing_minutes, game.maximum_playing_minutes, 'minuto', 'minutos'),
+    formatPlayerRange(game),
+    formatPlayingTimeRange(game),
     MATCH_MODE_LABELS[game.default_match_mode],
-    game.is_expansion ? 'Expansión' : null,
+    game.is_expansion ? EXPANSION_LABEL : null,
   ].filter((detail) => detail !== null);
 }

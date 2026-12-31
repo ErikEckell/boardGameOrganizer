@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Query, status
 
-from app.core.enums import GameList, MatchMode
+from app.core.enums import GameDifficulty, GameList, MatchMode
 from app.routers.dependencies import (
     AppSettings,
     DatabaseSession,
@@ -138,6 +138,7 @@ def read_suggestions(
     players: Annotated[int | None, Query(ge=1, le=MAXIMUM_PLAYERS)] = None,
     minutes: Annotated[int | None, Query(ge=1, le=MAXIMUM_PLAYING_MINUTES)] = None,
     mode: MatchMode | None = None,
+    difficulty: GameDifficulty | None = None,
 ) -> list[GroupGame]:
     return group_service.suggest_games(
         database_session,
@@ -146,4 +147,5 @@ def read_suggestions(
         player_count=players,
         available_minutes=minutes,
         match_mode=mode,
+        difficulty=difficulty,
     )

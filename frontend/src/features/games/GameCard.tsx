@@ -1,3 +1,5 @@
+import Typography from '@mui/material/Typography';
+
 import { EntityCard } from '../../components/EntityCard';
 import { FavoriteButton } from './FavoriteButton';
 import { formatGameDetails } from './formatGameDetails';
@@ -15,10 +17,16 @@ export function GameCard({ game, extraDetails = [] }: GameCardProps) {
     <EntityCard
       title={game.name}
       subtitle={game.year_published === null ? null : String(game.year_published)}
-      details={[...formatGameDetails(game), ...extraDetails]}
+      details={formatGameDetails(game)}
       imageUrl={game.thumbnail_url}
       to={getGamePath(game.id)}
-      actions={<FavoriteButton game={game} />}
-    />
+      cornerAction={<FavoriteButton game={game} />}
+    >
+      {extraDetails.map((detail) => (
+        <Typography key={detail} variant="body2">
+          {detail}
+        </Typography>
+      ))}
+    </EntityCard>
   );
 }

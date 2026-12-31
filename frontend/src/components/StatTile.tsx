@@ -17,7 +17,7 @@ export function StatTile({ label, value, detail }: StatTileProps) {
         <Typography variant="body2" color="textSecondary">
           {label}
         </Typography>
-        <Typography variant="h5" component="p">
+        <Typography variant="h4" component="p">
           {value}
         </Typography>
         {detail ? (

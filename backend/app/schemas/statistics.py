@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+from app.schemas.game import GameReference
 from app.schemas.match import NamedItem
 
 
@@ -11,7 +12,7 @@ class ResultCount(BaseModel):
 
 
 class PlayedGame(BaseModel):
-    game: NamedItem
+    game: GameReference
     match_count: int
     win_count: int
     best_score: float | None
@@ -37,7 +38,7 @@ class PersonalStatistics(BaseModel):
     """From 1 to 12. Only for a single year."""
     most_played_games: list[PlayedGame]
     frequent_companions: list[Companion]
-    unplayed_games: list[NamedItem]
+    unplayed_games: list[GameReference]
     """Only in the general statistics: the whole collection, whatever the year."""
     years: list[int]
     """Years with matches, most recent first."""

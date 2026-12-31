@@ -1,3 +1,4 @@
+import CasinoIcon from '@mui/icons-material/CasinoOutlined';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useState } from 'react';
@@ -60,7 +61,13 @@ export function GroupPage() {
         {(group) => (
           <>
             <Stack spacing={2} sx={{ marginBottom: 2 }}>
-              <Button component={Link} to={getGroupSuggestionsPath(groupId)} variant="contained">
+              <Button
+                component={Link}
+                to={getGroupSuggestionsPath(groupId)}
+                variant="contained"
+                startIcon={<CasinoIcon />}
+                sx={{ alignSelf: { md: 'start' } }}
+              >
                 ¿Qué jugamos hoy?
               </Button>
               <OptionToggle

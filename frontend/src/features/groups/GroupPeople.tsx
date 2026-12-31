@@ -3,14 +3,17 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
+import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { MeepleRow } from '../../components/MeepleRow';
 import { NameFormDialog } from '../../components/NameFormDialog';
 import { ROUTE_PATHS } from '../../constants/routePaths';
+import { getPieceColor } from '../../theme/pieceColors';
 import type { GroupDetails, GroupMember } from './groupTypes';
 import {
   useDeleteGroup,
@@ -49,7 +52,7 @@ export function GroupPeople({ group, currentUserId }: GroupPeopleProps) {
 
   return (
     <>
-      <List>
+      <List sx={{ maxWidth: 'sm' }}>
         {group.members.map((member) => (
           <ListItem
             key={member.user_id}
@@ -68,6 +71,9 @@ export function GroupPeople({ group, currentUserId }: GroupPeopleProps) {
               ) : null
             }
           >
+            <ListItemIcon sx={{ minWidth: 48 }}>
+              <MeepleRow colors={[getPieceColor(member.username)]} size={36} />
+            </ListItemIcon>
             <ListItemText
               primary={
                 member.user_id === currentUserId ? `${member.username} (tú)` : member.username
@@ -77,7 +83,7 @@ export function GroupPeople({ group, currentUserId }: GroupPeopleProps) {
           </ListItem>
         ))}
       </List>
-      <Stack spacing={2} sx={{ marginTop: 2 }}>
+      <Stack spacing={2} sx={{ marginTop: 2, maxWidth: 'sm' }}>
         {isOwner ? (
           <Button
             variant="outlined"

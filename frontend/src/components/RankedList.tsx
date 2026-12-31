@@ -15,22 +15,34 @@ export interface RankedItem {
   /** Its place when it can be shared. Without it, the place in the list. */
   position?: number;
   to?: string;
+  /** Cover or person, before the name. */
+  illustration?: ReactNode;
 }
 
-const POSITION_WIDTH = '2.5rem';
+const POSITION_WIDTH = '2rem';
+/** Like a podium: the first places stand out. */
+const PODIUM_PLACES = 3;
 
 function RankedItemContent({ item, position }: { item: RankedItem; position: number }) {
   return (
     <>
-      <Typography color="textSecondary" sx={{ width: POSITION_WIDTH, flexShrink: 0 }}>
+      <Typography
+        variant="h6"
+        component="span"
+        color={position <= PODIUM_PLACES ? 'secondary' : 'textSecondary'}
+        sx={{ width: POSITION_WIDTH, flexShrink: 0 }}
+      >
         {position}
       </Typography>
+      {item.illustration ? <Box sx={{ marginRight: 2 }}>{item.illustration}</Box> : null}
       <ListItemText
         primary={item.name}
         secondary={item.detail}
         slotProps={{ primary: { sx: { overflowWrap: 'anywhere' } } }}
       />
-      <Typography sx={{ marginLeft: 2, flexShrink: 0, fontWeight: 600 }}>{item.value}</Typography>
+      <Typography variant="h6" component="span" sx={{ marginLeft: 2, flexShrink: 0 }}>
+        {item.value}
+      </Typography>
     </>
   );
 }

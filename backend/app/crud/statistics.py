@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.enums import GameNameKind, MatchMode
 from app.crud.players import get_name_of_player
-from app.models.game import GameName
+from app.models.game import Game, GameName
 from app.models.game_lists import CollectionItem
 from app.models.match import Match, MatchExpansion, MatchParticipant, MatchSide
 from app.models.user import Guest, Player, User
@@ -20,6 +20,7 @@ class PlayedMatchRow:
     match_id: int
     game_id: int
     game_name: str
+    thumbnail_url: str | None
     played_on: date
     mode: MatchMode
     duration_minutes: int | None
@@ -48,9 +49,10 @@ class CompanionRow:
 
 
 @dataclass(frozen=True)
-class GameNameRow:
+class UnplayedGameRow:
     game_id: int
     name: str
+    thumbnail_url: str | None
 
 
 def _is_primary_name_of(game_id: ColumnElement[int]) -> ColumnElement[bool]:
@@ -66,6 +68,7 @@ def list_played_match_rows(
             Match.id,
             Match.game_id,
             GameName.name,
+            Game.thumbnail_url,
             Match.played_on,
             Match.mode,
             Match.duration_minutes,
@@ -74,6 +77,7 @@ def list_played_match_rows(
         )
         .join(MatchSide, MatchSide.match_id == Match.id)
         .join(MatchParticipant, MatchParticipant.side_id == MatchSide.id)
+        .join(Game, Game.id == Match.game_id)
         .join(GameName, _is_primary_name_of(Match.game_id.expression))
         .where(MatchParticipant.player_id == player_id)
         .order_by(Match.played_on, Match.id)
@@ -107,7 +111,7 @@ def list_companion_rows(
 
 def list_unplayed_game_rows(
     database_session: Session, user_id: int, player_id: int
-) -> list[GameNameRow]:
+) -> list[UnplayedGameRow]:
     """Games of the collection the person never played, alone or as an expansion."""
     own_match_ids = select(MatchParticipant.match_id).where(MatchParticipant.player_id == player_id)
     played_game_ids = select(Match.game_id).where(Match.id.in_(own_match_ids))
@@ -115,7 +119,8 @@ def list_unplayed_game_rows(
         MatchExpansion.match_id.in_(own_match_ids)
     )
     statement = (
-        select(CollectionItem.game_id, GameName.name)
+        select(CollectionItem.game_id, GameName.name, Game.thumbnail_url)
+        .join(Game, Game.id == CollectionItem.game_id)
         .join(GameName, _is_primary_name_of(CollectionItem.game_id.expression))
         .where(
             CollectionItem.user_id == user_id,
@@ -124,7 +129,7 @@ def list_unplayed_game_rows(
         )
         .order_by(func.lower(GameName.name))
     )
-    return [GameNameRow(*row) for row in database_session.execute(statement)]
+    return [UnplayedGameRow(*row) for row in database_session.execute(statement)]
 
 
 def count_collection_games(database_session: Session, user_id: int) -> int:

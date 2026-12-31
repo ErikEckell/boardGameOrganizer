@@ -880,6 +880,8 @@ export interface components {
             year_published: number | null;
             /** Is Expansion */
             is_expansion: boolean;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
             /** Game Id */
             game_id: number | null;
         };
@@ -969,6 +971,12 @@ export interface components {
             /** Mechanics */
             mechanics: string[];
         };
+        /**
+         * GameDifficulty
+         * @description Groups the complexity that BGG gives from 1 to 5, because people do not think in decimals.
+         * @enum {string}
+         */
+        GameDifficulty: "easy" | "medium" | "hard";
         /** GameForm */
         GameForm: {
             /** Name */
@@ -1005,6 +1013,18 @@ export interface components {
             games: components["schemas"]["GameSummary"][];
             /** Has More */
             has_more: boolean;
+        };
+        /**
+         * GameReference
+         * @description What is needed to name a game and show its cover.
+         */
+        GameReference: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
         };
         /** GameReviews */
         GameReviews: {
@@ -1282,7 +1302,7 @@ export interface components {
         MatchSummary: {
             /** Id */
             id: number;
-            game: components["schemas"]["NamedItem"];
+            game: components["schemas"]["GameReference"];
             group: components["schemas"]["NamedItem"] | null;
             /**
              * Played On
@@ -1407,13 +1427,13 @@ export interface components {
             /** Frequent Companions */
             frequent_companions: components["schemas"]["Companion"][];
             /** Unplayed Games */
-            unplayed_games: components["schemas"]["NamedItem"][];
+            unplayed_games: components["schemas"]["GameReference"][];
             /** Years */
             years: number[];
         };
         /** PlayedGame */
         PlayedGame: {
-            game: components["schemas"]["NamedItem"];
+            game: components["schemas"]["GameReference"];
             /** Match Count */
             match_count: number;
             /** Win Count */
@@ -1430,7 +1450,7 @@ export interface components {
         RankedGame: {
             /** Position */
             position: number;
-            game: components["schemas"]["NamedItem"];
+            game: components["schemas"]["GameReference"];
             /** Average Rating */
             average_rating: number;
             /** Review Count */
@@ -2752,6 +2772,7 @@ export interface operations {
                 players?: number | null;
                 minutes?: number | null;
                 mode?: components["schemas"]["MatchMode"] | null;
+                difficulty?: components["schemas"]["GameDifficulty"] | null;
             };
             header?: never;
             path?: never;

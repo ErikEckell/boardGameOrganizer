@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { getFromApi } from '../../api/httpClient';
 import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
-import type { MatchMode } from '../games/gameTypes';
+import type { GameDifficulty, MatchMode } from '../games/gameTypes';
 import type {
   GroupDetails,
   GroupGame,
@@ -64,6 +64,7 @@ export interface SuggestionFilters {
   players: number | null;
   minutes: number | null;
   mode: MatchMode | null;
+  difficulty: GameDifficulty | null;
 }
 
 export function useGameSuggestions(filters: SuggestionFilters) {
@@ -76,6 +77,7 @@ export function useGameSuggestions(filters: SuggestionFilters) {
         players: filters.players,
         minutes: filters.minutes,
         mode: filters.mode,
+        difficulty: filters.difficulty,
       };
       for (const [name, value] of Object.entries(values)) {
         if (value !== null) {

@@ -2,7 +2,7 @@ import { type RefObject, useEffect } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router';
 
 /** Key that the router gives to the page where the app was opened. */
-const FIRST_PAGE_KEY = 'default';
+export const FIRST_PAGE_KEY = 'default';
 
 /**
  * The browser does this when it opens a page, but not when the app changes it by itself:
