@@ -1,0 +1,41 @@
+[project]
+name = "board-game-organizer-backend"
+version = "0.1.0"
+description = "API for organizing board games, matches and shared collections"
+requires-python = "==3.12.*"
+dependencies = [
+  "alembic>=1.20.1",
+  "fastapi",
+  "psycopg[binary]",
+  "pydantic-settings",
+  "sqlalchemy>=2",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2",
+  "mypy",
+  "pytest",
+  "ruff",
+  "uvicorn",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "PLR2004", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

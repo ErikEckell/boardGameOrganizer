@@ -1,0 +1,41 @@
+import { createTheme } from '@mui/material/styles';
+
+import { COLOR_SCHEME_ATTRIBUTE } from './initialColorScheme';
+import { darkPalette, lightPalette } from './palettes';
+
+const MINIMUM_TOUCH_TARGET_PIXELS = 44;
+
+export const appTheme = createTheme({
+  cssVariables: { colorSchemeSelector: COLOR_SCHEME_ATTRIBUTE },
+  colorSchemes: {
+    light: { palette: lightPalette },
+    dark: { palette: darkPalette },
+  },
+  shape: { borderRadius: 12 },
+  typography: {
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    button: { textTransform: 'none', fontWeight: 600 },
+  },
+  components: {
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { minHeight: MINIMUM_TOUCH_TARGET_PIXELS } },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: { minHeight: MINIMUM_TOUCH_TARGET_PIXELS, minWidth: MINIMUM_TOUCH_TARGET_PIXELS },
+      },
+    },
+    MuiBottomNavigationAction: {
+      styleOverrides: {
+        // Five actions must fit on a 320 px screen, and pastel text is hard to read on white.
+        root: ({ theme }) => ({
+          minWidth: 0,
+          paddingInline: 0,
+          '&.Mui-selected': { color: theme.vars.palette.secondary.main },
+        }),
+      },
+    },
+    MuiLink: { defaultProps: { color: 'secondary' } },
+  },
+});

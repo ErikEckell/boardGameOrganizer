@@ -1,0 +1,88 @@
+# Estado del proyecto
+
+Se actualiza en cada PR.
+
+## Implementado
+
+### Fase 0: base (en curso)
+
+- Reglas del proyecto en `CLAUDE.md` y ramas `main` y `develop`.
+- Backend con FastAPI, conexión a Neon y revisión de formato, tipos y tests.
+- `GET /api/health`: indica si la base de datos responde.
+- Frontend con React, MUI y TypeScript estricto, y revisión de formato, tipos y tests.
+- Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
+- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
+- Pantalla de página no encontrada.
+- Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
+- Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
+- Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
+- Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
+
+## Pendiente de configurar
+
+| Qué | Estado | Variables |
+|---|---|---|
+| Neon para desarrollo y tests | Hecho | `DATABASE_URL`, `TEST_DATABASE_URL` |
+| Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
+| Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
+| Token de BGG | Pendiente | `BGG_API_TOKEN` |
+| Gmail | Pendiente | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
+
+### Neon
+
+Proyecto `board-game-organizer`, en São Paulo, con tres ramas:
+
+- `main`: producción. No se usa en local.
+- `develop`: la app en local y en las previews de Vercel.
+- `test`: solo tests, que crean y borran datos.
+
+La rama `main` tiene una contraseña distinta de las otras dos.
+
+### CSV de BGG
+
+`boardgames_ranks.csv` está solo en local: el repo es público y el archivo tiene la licencia de BGG. Contiene 184.428 juegos, de los que 40.632 son expansiones.
+
+- **Trae:** `bgg_id`, nombre principal, año, nota media, posición en el ranking y si es expansión.
+- **No trae:** nombres en español, portada, descripción, jugadores, duración, dificultad ni a qué juego base pertenece cada expansión.
+- **A tener en cuenta:** 5.504 nombres se repiten, así que el nombre no basta para identificar un juego; hay que mostrar el año. Algunos tienen 255 caracteres, el máximo de `game_names.name`.
+
+Por ahora no se usa. Los datos completos necesitan el token.
+
+### Token de BGG
+
+1. Entrar en `https://boardgamegeek.com/applications` y crear una aplicación **no comercial**.
+2. Esperar la aprobación.
+3. Pulsar **Tokens** junto a la aplicación y crear uno.
+4. Guardarlo como `BGG_API_TOKEN` en `backend/.env` y en Vercel. Nunca en el repo.
+5. Leer los términos vigentes: guardar datos, límites de consultas y logo "Powered by BGG".
+
+### Gmail
+
+1. Crear una cuenta para la app.
+2. Activar la verificación en dos pasos.
+3. Generar una contraseña de aplicación y guardarla como `SMTP_APP_PASSWORD` en `backend/.env` y en Vercel.
+
+## Pendiente de desarrollar
+
+- **Fase 0:** integración continua.
+- **Fase 1:** registro con nombre de usuario, login, perfil y recuperación de contraseña.
+- **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
+- **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
+- **Fase 4:** partidas, invitados e invitación por correo.
+- **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
+- **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
+
+Para más adelante:
+
+- Importar la colección de quien ya la tenga en BGG, a partir de su nombre de usuario.
+- Fotos de juegos y de partidas. Las de juegos las verían quien las sube y sus grupos.
+
+## Descartado
+
+- Añadir juegos con el código de barras.
+- Docker para la base de datos local: se usan ramas de Neon.
+
+## Problemas conocidos
+
+- ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
+- Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.

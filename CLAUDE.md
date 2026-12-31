@@ -10,7 +10,7 @@ Este archivo se actualiza cada vez que se acuerda una regla nueva.
 - `develop` reúne lo terminado.
 - Cada implementación sale de `develop` en su propia rama: `feature/game-catalog`, `fix/duplicate-names`, `chore/eslint-setup`.
 - Recorrido: rama → PR a `develop` → PR de `develop` a `main` cuando se quiera publicar.
-- Los merges los hace Erik.
+- Los merges los hace el asistente, solo con todas las comprobaciones en verde. Antes de publicar en `main` se ejecutan las migraciones pendientes en producción.
 
 ## Commits y PR
 
@@ -38,7 +38,7 @@ Además:
 
 - Todo error corregido lleva un test que lo reproduce.
 - No se borra ni se debilita un test para que pase.
-- Los tests de integración del backend usan Postgres real, no SQLite.
+- Los tests de integración del backend usan Postgres real, en la rama `test` de Neon. Nunca la rama de producción ni la de desarrollo.
 
 ## Código
 
@@ -57,8 +57,12 @@ Además:
 ### Frontend
 
 - Mobile first e intuitivo: una acción principal por pantalla y textos sin tecnicismos.
+- Se diseña primero para móvil y se adapta hasta escritorio. Cada vista se revisa a 320, 390, 768, 1280 y 1920 px, sin desplazamiento horizontal.
+- Cuadrícula de 12 columnas con `Grid` de MUI. Los elementos ocupan 1, 2, 3, 4, 6 o 12 columnas, y las listas de tarjetas usan `ResponsiveGrid`.
 - Antes de crear un componente se revisa `src/components/`. Si hay uno parecido, se amplía con props.
 - Los componentes son generales y responsive, no específicos de una vista.
+- React Strict Mode siempre activo, en la app y en los tests. No se desactiva para ocultar un aviso.
+- Los iconos y componentes de MUI se importan uno por uno: `@mui/icons-material/Add`, no desde `@mui/icons-material`. ESLint lo comprueba.
 - Colores solo desde el theme. No se escriben colores fuera de `src/theme/`.
 
 ## Trabajo
