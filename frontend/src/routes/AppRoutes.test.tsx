@@ -22,10 +22,10 @@ afterEach(() => {
 });
 
 describe('AppRoutes', () => {
-  it('shows the home page', () => {
+  it('shows the home page', async () => {
     renderRoute('/');
 
-    expect(screen.getByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
   });
 
   it.each([
@@ -37,22 +37,27 @@ describe('AppRoutes', () => {
   ])('opens $heading from the navigation', async ({ linkName, heading }) => {
     renderRoute('/no-existe');
 
-    await userEvent.click(screen.getByRole('link', { name: linkName }));
+    await userEvent.click(await screen.findByRole('link', { name: linkName }));
 
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
   });
 
-  it.each(['/no-existe', '/groups/3/otra', '/%20'])('explains that %s does not exist', (path) => {
-    renderRoute(path);
+  it.each(['/no-existe', '/groups/3/otra', '/%20'])(
+    'explains that %s does not exist',
+    async (path) => {
+      renderRoute(path);
 
-    expect(screen.getByRole('heading', { name: 'No encontramos esta página' })).toBeInTheDocument();
-  });
+      expect(
+        await screen.findByRole('heading', { name: 'No encontramos esta página' }),
+      ).toBeInTheDocument();
+    },
+  );
 
   it('goes back home from an unknown page', async () => {
     renderRoute('/no-existe');
 
-    await userEvent.click(screen.getByRole('link', { name: 'Volver al inicio' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Volver al inicio' }));
 
-    expect(screen.getByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
   });
 });

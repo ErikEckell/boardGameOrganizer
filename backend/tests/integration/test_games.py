@@ -1,10 +1,10 @@
 from fastapi import status
-from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.enums import GameNameKind, MatchMode
 from app.models.game import Game, GameName
 from app.services.sample_games import SAMPLE_GAMES, add_missing_sample_games
+from tests.conftest import Member
 from tests.integration.helpers import list_game_names
 
 
@@ -18,19 +18,17 @@ def add_game(database_session: Session, primary_name: str, *other_names: GameNam
     database_session.commit()
 
 
-def test_games_list_is_empty_without_games(api_client: TestClient) -> None:
-    response = api_client.get("/api/games")
+def test_games_list_is_empty_without_games(ana: Member) -> None:
+    response = ana.get("/api/games")
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == {"games": [], "has_more": False}
 
 
-def test_games_list_shows_unknown_values_as_null(
-    api_client: TestClient, database_session: Session
-) -> None:
+def test_games_list_shows_unknown_values_as_null(ana: Member, database_session: Session) -> None:
     add_game(database_session, "Juego casero")
 
-    [game] = api_client.get("/api/games").json()["games"]
+    [game] = ana.get("/api/games").json()["games"]
 
     assert game.pop("id") > 0
     assert game == {
@@ -49,19 +47,17 @@ def test_games_list_shows_unknown_values_as_null(
     }
 
 
-def test_games_are_sorted_ignoring_capital_letters(
-    api_client: TestClient, database_session: Session
-) -> None:
+def test_games_are_sorted_ignoring_capital_letters(ana: Member, database_session: Session) -> None:
     for name in ("Wingspan", "azul", "Scythe"):
         add_game(database_session, name)
 
-    names = list_game_names(api_client)
+    names = list_game_names(ana)
 
     assert names == ["azul", "Scythe", "Wingspan"]
 
 
 def test_each_game_appears_once_even_with_several_names(
-    api_client: TestClient, database_session: Session
+    ana: Member, database_session: Session
 ) -> None:
     add_game(
         database_session,
@@ -70,18 +66,16 @@ def test_each_game_appears_once_even_with_several_names(
         GameName(name="Asul", kind=GameNameKind.MISSPELLING),
     )
 
-    names = list_game_names(api_client)
+    names = list_game_names(ana)
 
     assert names == ["Azul"]
 
 
-def test_sample_games_are_added_only_once(
-    api_client: TestClient, database_session: Session
-) -> None:
+def test_sample_games_are_added_only_once(ana: Member, database_session: Session) -> None:
     assert add_missing_sample_games(database_session) == len(SAMPLE_GAMES)
     assert add_missing_sample_games(database_session) == 0
 
-    assert len(list_game_names(api_client)) == len(SAMPLE_GAMES)
+    assert len(list_game_names(ana)) == len(SAMPLE_GAMES)
 
 
 def test_sample_games_complete_a_partial_list(database_session: Session) -> None:

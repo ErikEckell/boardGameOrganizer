@@ -3,9 +3,9 @@ import Button from '@mui/material/Button';
 import { useLocation, useNavigate } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
-import { EmptyState } from '../components/EmptyState';
-import { PageContainer } from '../components/PageContainer';
+import { AccessContainer } from '../components/AccessContainer';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
+import { TextLink } from '../components/TextLink';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { AccountButtons } from '../features/auth/AccountButtons';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
@@ -27,43 +27,50 @@ function GuestInvitation({ token, returnPath }: { token: string; returnPath: str
   const invitationQuery = useGuestInvitation(token);
   const acceptInvitation = useAcceptGuestInvitation();
 
+  const invitation = invitationQuery.data;
+
   return (
-    <>
+    <AccessContainer
+      {...(invitation
+        ? {
+            title: `${invitation.inviter} jugó con ${invitation.guest_name}. ¿Eres tú?`,
+            description: describeMatches(invitation.match_count),
+          }
+        : { title: 'Invitación' })}
+    >
       {acceptInvitation.isError ? (
-        <Alert severity="error">{getErrorMessage(acceptInvitation.error)}</Alert>
+        <Alert severity="error" sx={{ marginBottom: 2 }}>
+          {getErrorMessage(acceptInvitation.error)}
+        </Alert>
       ) : null}
       <QueryStateBoundary
         query={invitationQuery}
         loadingLabel="Cargando la invitación"
         errorMessage={getErrorMessage(invitationQuery.error)}
       >
-        {({ guest_name, inviter, match_count }) => (
-          <EmptyState
-            title={`${inviter} jugó con ${guest_name}. ¿Eres tú?`}
-            description={describeMatches(match_count)}
-            action={
-              user ? (
-                <Button
-                  variant="contained"
-                  loading={acceptInvitation.isPending}
-                  onClick={() => {
-                    acceptInvitation.mutate(token, {
-                      onSuccess: () => {
-                        void navigate(ROUTE_PATHS.matches, { replace: true });
-                      },
-                    });
-                  }}
-                >
-                  Sí, soy yo
-                </Button>
-              ) : (
-                <AccountButtons returnPath={returnPath} />
-              )
-            }
-          />
-        )}
+        {() =>
+          user ? (
+            <Button
+              variant="contained"
+              size="large"
+              fullWidth
+              loading={acceptInvitation.isPending}
+              onClick={() => {
+                acceptInvitation.mutate(token, {
+                  onSuccess: () => {
+                    void navigate(ROUTE_PATHS.matches, { replace: true });
+                  },
+                });
+              }}
+            >
+              Sí, soy yo
+            </Button>
+          ) : (
+            <AccountButtons returnPath={returnPath} />
+          )
+        }
       </QueryStateBoundary>
-    </>
+    </AccessContainer>
   );
 }
 
@@ -72,16 +79,15 @@ export function GuestInvitationPage() {
   const { pathname, hash } = useLocation();
   const token = hash.slice(1);
 
-  return (
-    <PageContainer title="Invitación">
-      {token === '' ? (
-        <EmptyState
-          title="Este enlace está incompleto"
-          description="Abre el enlace completo del correo o pide que te envíen otro."
-        />
-      ) : (
-        <GuestInvitation token={token} returnPath={`${pathname}${hash}`} />
-      )}
-    </PageContainer>
-  );
+  if (token === '') {
+    return (
+      <AccessContainer
+        title="Este enlace está incompleto"
+        description="Abre el enlace completo del correo o pide que te envíen otro."
+      >
+        <TextLink to={ROUTE_PATHS.home}>Ir a Meeplario</TextLink>
+      </AccessContainer>
+    );
+  }
+  return <GuestInvitation token={token} returnPath={`${pathname}${hash}`} />;
 }

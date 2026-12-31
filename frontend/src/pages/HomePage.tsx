@@ -1,6 +1,4 @@
-import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { Link } from 'react-router';
 
 import { EntityCard } from '../components/EntityCard';
 import { PageContainer } from '../components/PageContainer';
@@ -9,13 +7,6 @@ import { APP_NAME } from '../constants/brand';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { ConfirmationsNotice } from '../features/bgg/ConfirmationsNotice';
-
-const FEATURES = [
-  { title: 'Tu colección', detail: 'Guarda los juegos que tienes y marca tus favoritos.' },
-  { title: 'Tus grupos', detail: 'Mira qué juegos tienen entre todos, sin repetidos.' },
-  { title: '¿Qué jugamos hoy?', detail: 'Encuentra un juego según cuántos son y el tiempo.' },
-  { title: 'Tus partidas', detail: 'Anota qué jugaste, con quién y quién ganó.' },
-] as const;
 
 const SHORTCUTS = [
   {
@@ -50,11 +41,13 @@ const SHORTCUTS = [
   },
 ] as const;
 
-function MemberHome({ username }: { username: string }) {
+export function HomePage() {
+  const { data: user } = useCurrentUser();
+
   return (
-    <>
+    <PageContainer title={APP_NAME}>
       <Typography component="h2" variant="h6" sx={{ marginBottom: 2, overflowWrap: 'anywhere' }}>
-        Hola, {username}
+        Hola, {user?.username}
       </Typography>
       <ConfirmationsNotice />
       <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 4 }}>
@@ -62,43 +55,6 @@ function MemberHome({ username }: { username: string }) {
           <EntityCard key={path} title={title} details={[detail]} to={path} />
         ))}
       </ResponsiveGrid>
-    </>
-  );
-}
-
-function VisitorHome() {
-  return (
-    <>
-      <Typography color="textSecondary" sx={{ marginBottom: 2 }}>
-        Una app gratuita para organizar tus juegos de mesa y tus partidas con quienes juegas.
-      </Typography>
-      <ResponsiveGrid>
-        {FEATURES.map(({ title, detail }) => (
-          <EntityCard key={title} title={title} details={[detail]} />
-        ))}
-      </ResponsiveGrid>
-      <Button component={Link} to={ROUTE_PATHS.register} variant="contained" sx={{ marginTop: 3 }}>
-        Crear cuenta
-      </Button>
-    </>
-  );
-}
-
-export function HomePage() {
-  const { data: user } = useCurrentUser();
-
-  return (
-    <PageContainer
-      title={APP_NAME}
-      action={
-        user ? null : (
-          <Button component={Link} to={ROUTE_PATHS.login} color="inherit">
-            Entrar
-          </Button>
-        )
-      }
-    >
-      {user ? <MemberHome username={user.username} /> : <VisitorHome />}
     </PageContainer>
   );
 }

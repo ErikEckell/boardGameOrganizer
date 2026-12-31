@@ -63,7 +63,8 @@ Además:
 - Los componentes son generales y responsive, no específicos de una vista.
 - React Strict Mode siempre activo, en la app y en los tests. No se desactiva para ocultar un aviso.
 - Los iconos y componentes de MUI se importan uno por uno: `@mui/icons-material/Add`, no desde `@mui/icons-material`. ESLint lo comprueba.
-- El título de cada página va en el encabezado, con la prop `title` de `PageContainer`. No se escriben títulos sueltos en el contenido.
+- Sin cuenta no se ve la app. Entrar, crear la cuenta, recuperarla y las invitaciones tienen su propia pantalla, sin menú, con `AccessContainer`.
+- En la app, el título de cada página va en el encabezado, con la prop `title` de `PageContainer`. No se escriben títulos sueltos en el contenido.
 - Colores solo desde el theme. No se escriben colores fuera de `src/theme/`.
 
 ## Trabajo

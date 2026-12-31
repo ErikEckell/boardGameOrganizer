@@ -22,12 +22,16 @@ async function logIn() {
 }
 
 describe('SessionRoutes', () => {
-  it.each(['/profile', '/groups', '/matches/new'])('asks to log in to see %s', async (path) => {
-    mockApi({ 'GET /auth/me': LOGGED_OUT });
-    renderWithProviders(<AppRoutes />, path);
+  it.each(['/', '/games', '/games/1', '/profile', '/groups', '/matches/new', '/no-existe'])(
+    'only shows the way in when someone without a session opens %s',
+    async (path) => {
+      mockApi({ 'GET /auth/me': LOGGED_OUT });
+      renderWithProviders(<AppRoutes />, path);
 
-    expect(await findPageTitle('Entrar')).toBeInTheDocument();
-  });
+      expect(await findPageTitle('Entrar')).toBeInTheDocument();
+      expect(screen.queryByRole('navigation')).toBeNull();
+    },
+  );
 
   it('returns to the private page after logging in', async () => {
     mockApi({ 'GET /auth/me': LOGGED_OUT, 'POST /auth/login': { body: ERIK } });
