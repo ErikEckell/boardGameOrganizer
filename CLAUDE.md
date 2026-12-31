@@ -57,6 +57,8 @@ Además:
 ### Frontend
 
 - Mobile first e intuitivo: una acción principal por pantalla y textos sin tecnicismos.
+- Se diseña primero para móvil y se adapta hasta escritorio. Cada vista se revisa a 320, 390, 768, 1280 y 1920 px, sin desplazamiento horizontal.
+- Cuadrícula de 12 columnas con `Grid` de MUI. Los elementos ocupan 1, 2, 3, 4, 6 o 12 columnas, y las listas de tarjetas usan `ResponsiveGrid`.
 - Antes de crear un componente se revisa `src/components/`. Si hay uno parecido, se amplía con props.
 - Los componentes son generales y responsive, no específicos de una vista.
 - React Strict Mode siempre activo, en la app y en los tests. No se desactiva para ocultar un aviso.

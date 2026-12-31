@@ -26,6 +26,9 @@ test-results/
 # Vercel
 .vercel/
 
+# BoardGameGeek data, under its own license
+boardgames_ranks.csv
+
 # Local tooling
 .claude/settings.local.json
 .DS_Store

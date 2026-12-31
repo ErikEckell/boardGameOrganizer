@@ -7,7 +7,7 @@ interface PageContainerProps {
 
 export function PageContainer({ children }: PageContainerProps) {
   return (
-    <Container component="main" maxWidth="md" sx={{ paddingY: { xs: 3, sm: 5 } }}>
+    <Container component="main" maxWidth="lg" sx={{ paddingY: { xs: 3, sm: 5 } }}>
       {children}
     </Container>
   );
