@@ -24,21 +24,21 @@ describe('AppRoutes', () => {
   it('shows the home page', () => {
     renderRoute('/');
 
-    expect(screen.getByRole('heading', { name: 'Mis juegos de mesa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
   });
 
   it.each([
-    { linkName: 'Juegos', heading: 'Aún no hay juegos' },
+    { linkName: 'Juegos', heading: 'Juegos' },
     { linkName: 'Registrar partida', heading: 'Registrar partida' },
     { linkName: 'Grupos', heading: 'Tus grupos' },
     { linkName: 'Perfil', heading: 'Tu perfil' },
-    { linkName: 'Inicio', heading: 'Mis juegos de mesa' },
+    { linkName: 'Inicio', heading: 'Meeplario' },
   ])('opens $heading from the navigation', async ({ linkName, heading }) => {
     renderRoute('/no-existe');
 
     await userEvent.click(screen.getByRole('link', { name: linkName }));
 
-    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
   });
 
   it.each(['/no-existe', '/groups/3/otra', '/%20'])('explains that %s does not exist', (path) => {
@@ -52,6 +52,6 @@ describe('AppRoutes', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Volver al inicio' }));
 
-    expect(screen.getByRole('heading', { name: 'Mis juegos de mesa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Meeplario' })).toBeInTheDocument();
   });
 });

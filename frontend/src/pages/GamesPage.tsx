@@ -12,7 +12,7 @@ export function GamesPage() {
   const gamesQuery = useGames();
 
   return (
-    <PageContainer>
+    <PageContainer title="Juegos">
       <QueryStateBoundary
         query={gamesQuery}
         loadingLabel="Cargando los juegos"
@@ -26,9 +26,6 @@ export function GamesPage() {
             />
           ) : (
             <>
-              <Typography component="h1" variant="h4">
-                Juegos
-              </Typography>
               <Typography color="textSecondary" sx={{ marginBottom: 3 }}>
                 Una selección de prueba, mientras preparamos el catálogo.
               </Typography>

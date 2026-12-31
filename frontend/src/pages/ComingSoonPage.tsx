@@ -9,8 +9,8 @@ interface ComingSoonPageProps {
 /** Temporary page for sections that are not built yet. */
 export function ComingSoonPage({ title, description }: ComingSoonPageProps) {
   return (
-    <PageContainer>
-      <EmptyState title={title} description={description} />
+    <PageContainer title={title}>
+      <EmptyState title="Estamos preparando esta sección" description={description} />
     </PageContainer>
   );
 }

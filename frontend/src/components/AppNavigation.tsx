@@ -7,9 +7,12 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Paper from '@mui/material/Paper';
 import { useTheme } from '@mui/material/styles';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { Link, useLocation } from 'react-router';
 
+import { APP_NAME } from '../constants/brand';
 import {
   findActiveDestination,
   NAVIGATION_DESTINATIONS,
@@ -72,6 +75,11 @@ function Sidebar({ activePath }: NavigationVariantProps) {
         borderColor: 'divider',
       }}
     >
+      <Toolbar>
+        <Typography component="p" variant="h6" color="secondary">
+          {APP_NAME}
+        </Typography>
+      </Toolbar>
       <List>
         {NAVIGATION_DESTINATIONS.map(({ label, path, Icon, isMainAction }) => (
           <ListItem key={path} disablePadding>

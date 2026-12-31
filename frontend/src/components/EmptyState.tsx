@@ -12,7 +12,7 @@ interface EmptyStateProps {
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <Stack spacing={2} sx={{ alignItems: 'center', paddingY: 6, textAlign: 'center' }}>
-      <Typography component="h1" variant="h5">
+      <Typography component="h2" variant="h6">
         {title}
       </Typography>
       {description ? <Typography color="textSecondary">{description}</Typography> : null}
