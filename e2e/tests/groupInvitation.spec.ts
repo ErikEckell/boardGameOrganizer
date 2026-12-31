@@ -32,7 +32,7 @@ test('an invited person creates an account, joins the group and never sees email
   await expect(guestPage.getByText(`Te invitaron a ${groupName}`)).toBeVisible();
   await expectUsablePage(guestPage);
   await guestPage.goto(groupAddress);
-  await expectTitle(guestPage, 'Entrar');
+  await expectTitle(guestPage, 'Iniciar sesión');
 
   await guestPage.goto(invitationPath);
   await guestPage.getByRole('main').getByRole('link', { name: 'Crear cuenta' }).click();

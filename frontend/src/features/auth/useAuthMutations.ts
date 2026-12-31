@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { sendToApi } from '../../api/httpClient';
-import { CURRENT_USER_QUERY_KEY } from '../../api/queryClient';
+import { CURRENT_USER_QUERY_KEY, HAS_LOGGED_OUT_QUERY_KEY } from '../../api/queryClient';
 import type { components } from '../../api/schema';
 import type { CurrentUser } from './useCurrentUser';
 
@@ -14,6 +14,7 @@ function useSessionChange() {
     queryClient.removeQueries({
       predicate: ({ queryKey }) => queryKey[0] !== CURRENT_USER_QUERY_KEY[0],
     });
+    queryClient.setQueryData(HAS_LOGGED_OUT_QUERY_KEY, user === null);
     queryClient.setQueryData(CURRENT_USER_QUERY_KEY, user);
   };
 }

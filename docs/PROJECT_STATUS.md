@@ -31,8 +31,9 @@ Se actualiza en cada PR.
 - Recuperación de contraseña con un enlace de un solo uso que dura 1 hora y cierra las demás sesiones.
 - Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
 - Una sola función, `send_email`, envía cualquier correo a partir de una plantilla de `app/integrations/email/templates/`. Para uno nuevo se añade el archivo y su nombre en `EmailTemplate`.
-- Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
-- Toda la app pide una cuenta, también la API de juegos. Al entrar se vuelve a donde se iba. Solo se ven sin cuenta el acceso y las invitaciones.
+- Portada de la app (`WelcomePage`) al abrirla sin sesión y al cerrar sesión, con crear cuenta e iniciar sesión.
+- Pantallas para crear la cuenta, iniciar sesión, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
+- Toda la app pide una cuenta, también la API de juegos. Al entrar se vuelve a donde se iba. Solo se ven sin cuenta la portada, el acceso y las invitaciones.
 - Pantalla de acceso propia, sin menú: el meeple avanza una casilla por cada campo completado.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
 - Los correos se envían con Gmail en producción. En local están desactivados (`EMAIL_DELIVERY`).
