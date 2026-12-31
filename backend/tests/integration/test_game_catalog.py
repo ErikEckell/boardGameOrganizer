@@ -16,9 +16,7 @@ from tests.integration.helpers import (
 UNKNOWN_GAME_ID = 999_999_999
 
 
-def test_added_game_is_shared_with_everyone(
-    ana: Member, erik: Member, api_client: TestClient
-) -> None:
+def test_added_game_is_shared_with_everyone(ana: Member, erik: Member) -> None:
     created = add_game(
         ana, "  Azul   real ", year_published=2017, minimum_players=2, maximum_players=4
     )
@@ -26,7 +24,7 @@ def test_added_game_is_shared_with_everyone(
 
     assert ana.get(f"/api/games/{game_id}").json()["can_edit"] is True
     assert erik.get(f"/api/games/{game_id}").json()["can_edit"] is False
-    assert api_client.get(f"/api/games/{game_id}").json()["name"] == "Azul real"
+    assert erik.get(f"/api/games/{game_id}").json()["name"] == "Azul real"
 
 
 @pytest.mark.parametrize(
@@ -207,13 +205,22 @@ def test_edit_cannot_repeat_a_name_or_expand_itself(ana: Member, database_sessio
     assert list(own_expansion.json()["field_errors"]) == ["base_game_id"]
 
 
-def test_adding_games_needs_a_session(api_client: TestClient) -> None:
-    assert add_game(api_client, "Azul").status_code == status.HTTP_401_UNAUTHORIZED
+def test_games_need_a_session(api_client: TestClient, database_session: Session) -> None:
+    [game_id] = insert_games(database_session, "Azul")
+
+    responses = [
+        api_client.get("/api/games"),
+        api_client.get("/api/games", params={"list": "collection"}),
+        api_client.get(f"/api/games/{game_id}"),
+        add_game(api_client, "Scythe"),
+    ]
+
+    assert {response.status_code for response in responses} == {status.HTTP_401_UNAUTHORIZED}
 
 
 @pytest.mark.parametrize("game_id", [UNKNOWN_GAME_ID, 0, 2**63, "azul"])
-def test_unknown_game(api_client: TestClient, game_id: int | str) -> None:
-    response = api_client.get(f"/api/games/{game_id}")
+def test_unknown_game(ana: Member, game_id: int | str) -> None:
+    response = ana.get(f"/api/games/{game_id}")
 
     assert response.status_code in (
         status.HTTP_404_NOT_FOUND,
@@ -232,20 +239,18 @@ def test_unknown_game(api_client: TestClient, game_id: int | str) -> None:
         ("inexistente", []),
     ],
 )
-def test_search(
-    api_client: TestClient, search: str, expected: list[str], database_session: Session
-) -> None:
+def test_search(ana: Member, search: str, expected: list[str], database_session: Session) -> None:
     insert_games(database_session, "Wingspan", "Azul: Jardines de la Reina", "Azul")
 
-    assert list_game_names(api_client, search=search) == expected
+    assert list_game_names(ana, search=search) == expected
 
 
-def test_long_lists_come_in_pages(api_client: TestClient, database_session: Session) -> None:
+def test_long_lists_come_in_pages(ana: Member, database_session: Session) -> None:
     insert_games(database_session, *[f"Juego {number:03}" for number in range(GAMES_PER_PAGE + 1)])
 
-    first_page = api_client.get("/api/games").json()
-    second_page = api_client.get("/api/games", params={"page": 2}).json()
+    first_page = ana.get("/api/games").json()
+    second_page = ana.get("/api/games", params={"page": 2}).json()
 
     assert (len(first_page["games"]), first_page["has_more"]) == (GAMES_PER_PAGE, True)
     assert (len(second_page["games"]), second_page["has_more"]) == (1, False)
-    assert api_client.get("/api/games", params={"page": 0}).is_error
+    assert ana.get("/api/games", params={"page": 0}).is_error

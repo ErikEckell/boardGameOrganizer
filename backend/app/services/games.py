@@ -6,7 +6,6 @@ from app.core.errors import (
     ForbiddenError,
     InvalidFieldError,
     NotFoundError,
-    NotLoggedInError,
 )
 from app.crud.bgg_links import (
     add_pending_link,
@@ -70,19 +69,17 @@ def build_game_summary(row: GameRow) -> GameSummary:
 
 def list_games(
     database_session: Session,
-    user: User | None,
+    user: User,
     search: str | None,
     game_list: GameList | None,
     page_number: int,
 ) -> GamePage:
-    if game_list is not None and user is None:
-        raise NotLoggedInError
     rows = list_game_rows(
         database_session,
-        user_id=user.id if user else None,
+        user_id=user.id,
         search=search.strip() if search else None,
         game_list=game_list,
-        list_owner_ids=[user.id] if user else [],
+        list_owner_ids=[user.id],
         limit=GAMES_PER_PAGE + 1,
         offset=(page_number - 1) * GAMES_PER_PAGE,
     )
@@ -93,16 +90,16 @@ def list_games(
 
 
 def list_summaries_by_id(
-    database_session: Session, user: User | None, game_ids: list[int]
+    database_session: Session, user: User, game_ids: list[int]
 ) -> list[GameSummary]:
     """Keeps the order of the ids."""
-    rows = list_game_rows_by_id(database_session, user.id if user else None, game_ids)
+    rows = list_game_rows_by_id(database_session, user.id, game_ids)
     summaries = {row.game.id: build_game_summary(row) for row in rows}
     return [summaries[game_id] for game_id in game_ids if game_id in summaries]
 
 
-def get_game_details(database_session: Session, user: User | None, game_id: int) -> GameDetails:
-    user_id = user.id if user else None
+def get_game_details(database_session: Session, user: User, game_id: int) -> GameDetails:
+    user_id = user.id
     rows = list_game_rows_by_id(database_session, user_id, [game_id])
     if not rows:
         raise NotFoundError(GAME_NOT_FOUND_MESSAGE)
@@ -113,7 +110,7 @@ def get_game_details(database_session: Session, user: User | None, game_id: int)
     expansions = list_game_rows_by_id(
         database_session, user_id, list_expansion_ids(database_session, game_id)
     )
-    is_creator = user_id is not None and row.game.created_by_user_id == user_id
+    is_creator = row.game.created_by_user_id == user_id
     is_linked = row.game.bgg_id is not None
     return GameDetails(
         **build_game_summary(row).model_dump(),
