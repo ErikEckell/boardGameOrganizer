@@ -88,11 +88,25 @@ describe('GamesPage', () => {
   it.each([
     { path: '/games?list=wishlist', title: 'Tu lista de deseos está vacía' },
     { path: '/games?list=inventada', title: 'Aún no tienes juegos' },
+    { path: '/games?list=catalog', title: 'Aún no tienes juegos' },
+    { path: '/games?list=', title: 'Aún no tienes juegos' },
   ])('opens $path from a link', async ({ path, title }) => {
     mockApi({ 'GET /auth/me': { body: ERIK }, 'GET /games': answerPage([]) });
     renderWithProviders(<GamesPage />, path);
 
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+  });
+
+  it('names the list in the search and always lets the person add a game', async () => {
+    mockApi({ 'GET /auth/me': { body: ERIK }, 'GET /games': answerPage([AZUL]) });
+    renderWithProviders(<GamesPage />, '/games?list=wishlist');
+
+    expect(await screen.findByLabelText('Buscar en Deseos')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Deseos' })).toBePressed();
+    expect(screen.getByRole('link', { name: 'Añadir juego' })).toHaveAttribute(
+      'href',
+      '/games/new',
+    );
   });
 
   it('explains a search without results', async () => {
@@ -102,7 +116,7 @@ describe('GamesPage', () => {
     });
     renderWithProviders(<GamesPage />);
 
-    await fillField('Buscar un juego', '  Risk & más ');
+    await fillField('Buscar en Mis juegos', '  Risk & más ');
 
     expect(
       await screen.findByRole('heading', { name: 'No encontramos "Risk & más"' }),

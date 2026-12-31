@@ -1,6 +1,6 @@
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import type { ReactNode } from 'react';
 
 import { getErrorMessage } from '../../api/httpClient';
 import { EntityCard } from '../../components/EntityCard';
@@ -18,6 +18,11 @@ import type { BggSearch } from './useBgg';
 
 const LOADING_LABEL = 'Buscando en BoardGameGeek';
 
+/** Many games share the name, so the year is part of it. */
+export function getFullName({ name, year_published: year }: BggSearchItem): string {
+  return year === null ? name : `${name} ${String(year)}`;
+}
+
 /** Why a page has no games to choose. */
 function getEmptyText(pageCount: number, searchedName: string): string {
   if (pageCount === 0) {
@@ -31,23 +36,20 @@ function getEmptyText(pageCount: number, searchedName: string): string {
 interface BggResultsProps {
   search: BggSearch;
   searchedName: string;
-  chooseLabel: string;
-  isSaving: boolean;
   columnSpans?: ColumnSpans;
   /** Games of the catalog that are already on screen, to not show them twice. */
   shownGameIds?: readonly number[];
-  onChoose: (item: BggSearchItem) => void;
+  /** Buttons of each game. */
+  renderActions: (item: BggSearchItem) => ReactNode;
 }
 
 /** Games of BoardGameGeek with that name, to choose one. */
 export function BggResults({
   search: { query, page, openPage },
   searchedName,
-  chooseLabel,
-  isSaving,
   columnSpans = COVER_CARD_COLUMN_SPANS,
   shownGameIds = [],
-  onChoose,
+  renderActions,
 }: BggResultsProps) {
   function renderItems(items: readonly BggSearchItem[], pageCount: number) {
     if (items.length === 0) {
@@ -63,20 +65,7 @@ export function BggResults({
             coverPosition="top"
             subtitle={item.year_published === null ? null : String(item.year_published)}
             details={item.is_expansion ? ['Expansión'] : []}
-            actions={
-              <Button
-                color="secondary"
-                disabled={isSaving}
-                aria-label={[chooseLabel, item.name, item.year_published]
-                  .filter((part) => part !== null)
-                  .join(' ')}
-                onClick={() => {
-                  onChoose(item);
-                }}
-              >
-                {chooseLabel}
-              </Button>
-            }
+            actions={renderActions(item)}
           />
         ))}
       </ResponsiveGrid>
