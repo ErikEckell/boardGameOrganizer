@@ -29,7 +29,6 @@ from app.services.authentication import (
     register_user,
     request_password_reset,
     reset_password,
-    send_welcome_email,
     start_login_session,
     update_profile,
 )
@@ -61,9 +60,10 @@ def register(
     email_sender: OptionalEmailSender,
     settings: AppSettings,
 ) -> CurrentUser:
-    user = register_user(database_session, registration, client_address)
+    user = register_user(
+        database_session, registration, client_address, email_sender, settings.app_base_url
+    )
     set_session_cookie(response, start_login_session(database_session, user))
-    send_welcome_email(user, email_sender, settings.app_base_url)
     return build_current_user(user)
 
 
