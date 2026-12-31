@@ -15,6 +15,7 @@ import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SelectField } from '../components/SelectField';
 import { GAME_DIFFICULTY_OPTIONS, MATCH_MODE_OPTIONS } from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
+import { GAME_LIST_LABELS } from '../features/games/gameLists';
 import type { GameDifficulty, MatchMode } from '../features/games/gameTypes';
 import { formatGameOwners } from '../features/groups/formatGroup';
 import { SUGGESTIONS_GROUP_PARAMETER } from '../features/groups/groupLinks';
@@ -77,7 +78,7 @@ export function SuggestionsPage() {
         <SelectField
           label="Juegos de"
           options={[
-            { value: OWN_GAMES, label: 'Mi colección' },
+            { value: OWN_GAMES, label: GAME_LIST_LABELS.collection },
             ...groups.map(({ id, name }) => ({ value: String(id), label: name })),
           ]}
           value={groupId === null ? OWN_GAMES : String(groupId)}
