@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { getFromApi, sendToApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type {
   AvailablePlayer,
   GuestInvitationPreview,
@@ -9,7 +10,7 @@ import type {
 } from './matchTypes';
 
 const FIRST_PAGE = 1;
-const MATCHES_QUERY_KEY = ['matches'] as const;
+const MATCHES_QUERY_KEY = [QUERY_KEY_ROOTS.matches] as const;
 
 export const matchQueryKeys = {
   all: MATCHES_QUERY_KEY,

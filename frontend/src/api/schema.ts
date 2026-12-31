@@ -528,10 +528,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/games/{game_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Reviews */
+        get: operations["read_reviews_api_games__game_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Review */
+        put: operations["put_review_api_games__game_id__review_put"];
+        post?: never;
+        /** Delete Review */
+        delete: operations["delete_review_api_games__game_id__review_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rankings/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Personal Ranking */
+        get: operations["read_personal_ranking_api_rankings_personal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rankings/global": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Global Ranking */
+        get: operations["read_global_ranking_api_rankings_global_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rankings/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Group Ranking */
+        get: operations["read_group_ranking_api_rankings_groups__group_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Personal Statistics */
+        get: operations["read_personal_statistics_api_statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/groups/{group_id}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Group Statistics */
+        get: operations["read_group_statistics_api_groups__group_id__statistics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Achievements */
+        get: operations["read_achievements_api_achievements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AchievementProgress */
+        AchievementProgress: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Goal */
+            goal: number;
+            /** Progress */
+            progress: number;
+            /** Is Unlocked */
+            is_unlocked: boolean;
+        };
         /** AvailablePlayer */
         AvailablePlayer: {
             /** Player Id */
@@ -542,6 +694,13 @@ export interface components {
             is_guest: boolean;
             /** Is Current User */
             is_current_user: boolean;
+        };
+        /** Companion */
+        Companion: {
+            /** Name */
+            name: string;
+            /** Match Count */
+            match_count: number;
         };
         /** ConfirmedNameForm */
         ConfirmedNameForm: {
@@ -636,6 +795,20 @@ export interface components {
         GamePage: {
             /** Games */
             games: components["schemas"]["GameSummary"][];
+            /** Has More */
+            has_more: boolean;
+        };
+        /** GameReviews */
+        GameReviews: {
+            /** Average Rating */
+            average_rating: number | null;
+            /** Review Count */
+            review_count: number;
+            own_review: components["schemas"]["OwnReview"] | null;
+            /** Can Review */
+            can_review: boolean;
+            /** Reviews */
+            reviews: components["schemas"]["ReviewSummary"][];
             /** Has More */
             has_more: boolean;
         };
@@ -749,11 +922,33 @@ export interface components {
             username: string;
             role: components["schemas"]["GroupRole"];
         };
+        /** GroupPlayer */
+        GroupPlayer: {
+            /** Match Count */
+            match_count: number;
+            /** Win Count */
+            win_count: number;
+            /** Win Percentage */
+            win_percentage: number | null;
+            /** Name */
+            name: string;
+        };
         /**
          * GroupRole
          * @enum {string}
          */
         GroupRole: "owner" | "member";
+        /** GroupStatistics */
+        GroupStatistics: {
+            /** Match Count */
+            match_count: number;
+            /** Minutes Played */
+            minutes_played: number;
+            /** Most Played Games */
+            most_played_games: components["schemas"]["NamedItem"][];
+            /** Players */
+            players: components["schemas"]["GroupPlayer"][];
+        };
         /** GroupSummary */
         GroupSummary: {
             /** Id */
@@ -927,6 +1122,13 @@ export interface components {
             is_different_confirmed: boolean;
             game_list?: components["schemas"]["GameList"] | null;
         };
+        /** OwnReview */
+        OwnReview: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment: string | null;
+        };
         /** PasswordResetForm */
         PasswordResetForm: {
             /** Token */
@@ -934,10 +1136,55 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** PersonalStatistics */
+        PersonalStatistics: {
+            /** Match Count */
+            match_count: number;
+            /** Distinct Game Count */
+            distinct_game_count: number;
+            /** Minutes Played */
+            minutes_played: number;
+            competitive: components["schemas"]["ResultCount"];
+            cooperative: components["schemas"]["ResultCount"];
+            /** Current Win Streak */
+            current_win_streak: number;
+            /** Best Win Streak */
+            best_win_streak: number;
+            /** Busiest Month */
+            busiest_month: number | null;
+            /** Most Played Games */
+            most_played_games: components["schemas"]["PlayedGame"][];
+            /** Frequent Companions */
+            frequent_companions: components["schemas"]["Companion"][];
+            /** Unplayed Games */
+            unplayed_games: components["schemas"]["NamedItem"][];
+            /** Years */
+            years: number[];
+        };
+        /** PlayedGame */
+        PlayedGame: {
+            game: components["schemas"]["NamedItem"];
+            /** Match Count */
+            match_count: number;
+            /** Win Count */
+            win_count: number;
+            /** Best Score */
+            best_score: number | null;
+        };
         /** ProfileForm */
         ProfileForm: {
             /** Username */
             username: string;
+        };
+        /** RankedGame */
+        RankedGame: {
+            /** Position */
+            position: number;
+            game: components["schemas"]["NamedItem"];
+            /** Average Rating */
+            average_rating: number;
+            /** Review Count */
+            review_count: number;
         };
         /** RegistrationForm */
         RegistrationForm: {
@@ -950,6 +1197,36 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+        };
+        /** ResultCount */
+        ResultCount: {
+            /** Match Count */
+            match_count: number;
+            /** Win Count */
+            win_count: number;
+            /** Win Percentage */
+            win_percentage: number | null;
+        };
+        /** ReviewForm */
+        ReviewForm: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+        };
+        /** ReviewSummary */
+        ReviewSummary: {
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment: string | null;
+            /** Username */
+            username: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /**
          * ServiceStatus
@@ -2333,6 +2610,301 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvailablePlayer"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_reviews_api_games__game_id__reviews_get: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameReviews"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_review_api_games__game_id__review_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_review_api_games__game_id__review_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_personal_ranking_api_rankings_personal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedGame"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_global_ranking_api_rankings_global_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedGame"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_group_ranking_api_rankings_groups__group_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RankedGame"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_personal_statistics_api_statistics_get: {
+        parameters: {
+            query?: {
+                group_id?: number | null;
+                game_id?: number | null;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_group_statistics_api_groups__group_id__statistics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupStatistics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_achievements_api_achievements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AchievementProgress"][];
                 };
             };
             /** @description Validation Error */

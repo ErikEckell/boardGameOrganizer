@@ -14,6 +14,8 @@ export const ROUTE_PATHS = {
   groupDetails: '/groups/:groupId',
   /** The backend writes this path in the emails it sends. */
   joinGroup: '/join/:code',
+  rankings: '/rankings',
+  statistics: '/statistics',
   suggestions: '/what-to-play',
   profile: '/profile',
   login: '/login',

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { sendToApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type { GroupDetails, GroupInvite } from './groupTypes';
 import { GROUPS_QUERY_KEY } from './useGroups';
 
@@ -9,7 +10,9 @@ function useRefreshGroups() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: GROUPS_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: ['games'] }),
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.games] }),
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.matches] }),
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.reviews] }),
     ]);
 }
 
@@ -33,7 +36,7 @@ function useForgetGroup(groupId: number) {
   const queryClient = useQueryClient();
   return () => {
     queryClient.removeQueries({ queryKey: [...GROUPS_QUERY_KEY, 'details', groupId] });
-    queryClient.removeQueries({ queryKey: ['games', 'group', groupId] });
+    queryClient.removeQueries({ queryKey: [QUERY_KEY_ROOTS.games, 'group', groupId] });
     void queryClient.invalidateQueries({ queryKey: [...GROUPS_QUERY_KEY, 'list'] });
   };
 }

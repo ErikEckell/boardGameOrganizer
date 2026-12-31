@@ -16,6 +16,7 @@ import { InviteDialog } from '../features/groups/InviteDialog';
 import { useGroup } from '../features/groups/useGroups';
 import { getRecordGroupMatchPath } from '../features/matches/matchLinks';
 import { MatchList } from '../features/matches/MatchList';
+import { GroupResults } from '../features/statistics/GroupResults';
 import { useNumericParameter } from '../routes/useNumericParameter';
 
 const VIEW_PARAMETER = 'view';
@@ -74,6 +75,7 @@ export function GroupPage() {
             {view === 'people' && user ? (
               <GroupPeople group={group} currentUserId={user.id} />
             ) : null}
+            {view === 'matches' ? <GroupResults groupId={groupId} /> : null}
             {view === 'matches' ? (
               <MatchList
                 filters={{ groupId }}

@@ -58,6 +58,15 @@ Se actualiza en cada PR.
 - Invitación por correo a un invitado, con un enlace de un solo uso que dura 30 días. Al aceptarla, sus partidas pasan a su cuenta. Si el correo falla, se puede reenviar.
 - Partidas en su propia lista, en la ficha del juego y en el grupo.
 
+### Fase 5: reseñas, rankings y estadísticas
+
+- Reseñas de los juegos que se tienen, con nota del 1 al 10 y comentario opcional. La reseña se conserva aunque el juego salga de la lista.
+- Rankings según las notas propias, las de un grupo o las de todas las personas. En este último, un juego con pocas reseñas pesa menos.
+- Estadísticas de siempre o de un año: partidas, tiempo, victorias, rachas, juegos más jugados, compañeros frecuentes y juegos sin estrenar. Las cooperativas se cuentan aparte.
+- Resultados propios en la ficha de cada juego y tabla de victorias en cada grupo.
+- Logros, definidos en `app/core/achievements.py`. Para añadir uno basta con una línea ahí.
+- Nada de esto se guarda, salvo las reseñas: se calcula al consultarlo.
+
 ## Pendiente de configurar
 
 | Qué | Estado | Variables |
@@ -108,7 +117,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 - **Fase 0:** integración continua.
 - **Fase 2:** búsqueda y portadas de BGG, cron de BGG y comando para unificar juegos repetidos.
-- **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
 - **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
 
 Para más adelante:

@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { getFromApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type { MatchMode } from '../games/gameTypes';
 import type {
   GroupDetails,
@@ -13,7 +14,7 @@ import type {
 
 const FIRST_PAGE = 1;
 
-export const GROUPS_QUERY_KEY = ['groups'] as const;
+export const GROUPS_QUERY_KEY = [QUERY_KEY_ROOTS.groups] as const;
 
 export function useGroups() {
   return useQuery({
@@ -32,7 +33,7 @@ export function useGroup(groupId: number) {
 export function useGroupGames(groupId: number, gameList: SharedGameList, search: string) {
   return useInfiniteQuery({
     // Under "games", so it is loaded again when someone changes their lists.
-    queryKey: ['games', 'group', groupId, gameList, search],
+    queryKey: [QUERY_KEY_ROOTS.games, 'group', groupId, gameList, search],
     queryFn: ({ signal, pageParam }) => {
       const parameters = new URLSearchParams({ list: gameList, page: String(pageParam) });
       if (search) {
@@ -67,7 +68,7 @@ export interface SuggestionFilters {
 
 export function useGameSuggestions(filters: SuggestionFilters) {
   return useQuery({
-    queryKey: ['games', 'suggestions', filters],
+    queryKey: [QUERY_KEY_ROOTS.games, 'suggestions', filters],
     queryFn: ({ signal }) => {
       const parameters = new URLSearchParams();
       const values = {

@@ -1,10 +1,11 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { getFromApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type { GameDetails, GameList, GamePage } from './gameTypes';
 
 const FIRST_PAGE = 1;
-const GAMES_QUERY_KEY = ['games'] as const;
+const GAMES_QUERY_KEY = [QUERY_KEY_ROOTS.games] as const;
 
 export const gameQueryKeys = {
   all: GAMES_QUERY_KEY,
