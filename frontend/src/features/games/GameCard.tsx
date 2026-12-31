@@ -19,6 +19,7 @@ export function GameCard({ game, extraDetails = [] }: GameCardProps) {
       title={game.name}
       subtitle={game.year_published === null ? null : String(game.year_published)}
       details={[...formatGameDetails(game), ...extraDetails]}
+      imageUrl={game.thumbnail_url}
       to={getGamePath(game.id)}
       actions={user ? <FavoriteButton game={game} /> : null}
     />

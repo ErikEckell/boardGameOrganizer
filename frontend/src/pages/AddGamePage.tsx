@@ -9,9 +9,12 @@ import { getErrorMessage } from '../api/httpClient';
 import { EntityCard } from '../components/EntityCard';
 import { OptionToggle } from '../components/OptionToggle';
 import { PageContainer } from '../components/PageContainer';
+import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SearchField } from '../components/SearchField';
+import { BggGameAdder } from '../features/bgg/BggGameAdder';
+import { useIsBggAvailable } from '../features/bgg/useBgg';
 import { formatGameDetails } from '../features/games/formatGameDetails';
 import { getGamePath } from '../features/games/gameLinks';
 import type { GameSummary } from '../features/games/gameTypes';
@@ -39,9 +42,12 @@ export function AddGamePage() {
   const [targetList, setTargetList] = useState<TargetList>('collection');
   const [searchText, setSearchText] = useState('');
   const [isAddingByHand, setIsAddingByHand] = useState(false);
+  const [bggSearch, setBggSearch] = useState<string | null>(null);
+  const isBggAvailable = useIsBggAvailable();
   const search = useDebouncedValue(searchText.trim());
   const gamesQuery = useGames({ search }, search !== '');
   const changeGameList = useChangeGameList();
+  const isBggOffered = isBggAvailable && bggSearch !== search;
 
   function openGame({ id }: { id: number }) {
     void navigate(getGamePath(id), { replace: true });
@@ -89,6 +95,7 @@ export function AddGamePage() {
                       title={game.name}
                       subtitle={game.year_published === null ? null : String(game.year_published)}
                       details={formatGameDetails(game)}
+                      imageUrl={game.thumbnail_url}
                       to={getGamePath(game.id)}
                       actions={
                         <Button
@@ -113,13 +120,31 @@ export function AddGamePage() {
                   );
                 })}
               </ResponsiveGrid>
+              {isBggAvailable && bggSearch === search ? (
+                <PageSection title="En BoardGameGeek">
+                  <BggGameAdder searchedName={search} gameList={targetList} onAdded={openGame} />
+                </PageSection>
+              ) : null}
               <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
                 <Typography color="textSecondary">
-                  {games.length === 0 ? `No encontramos “${search}”.` : '¿No es ninguno de estos?'}
+                  {games.length === 0 && bggSearch !== search
+                    ? `No encontramos “${search}”.`
+                    : '¿No es ninguno de estos?'}
                 </Typography>
+                {isBggOffered ? (
+                  <Button
+                    variant={games.length === 0 ? 'contained' : 'outlined'}
+                    color={games.length === 0 ? 'primary' : 'secondary'}
+                    onClick={() => {
+                      setBggSearch(search);
+                    }}
+                  >
+                    Buscar en BoardGameGeek
+                  </Button>
+                ) : null}
                 <Button
-                  variant={games.length === 0 ? 'contained' : 'outlined'}
-                  color={games.length === 0 ? 'primary' : 'secondary'}
+                  variant={games.length === 0 && !isBggOffered ? 'contained' : 'outlined'}
+                  color={games.length === 0 && !isBggOffered ? 'primary' : 'secondary'}
                   onClick={() => {
                     setIsAddingByHand(true);
                   }}

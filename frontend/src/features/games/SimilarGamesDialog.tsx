@@ -5,10 +5,9 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 
 import { getErrorMessage } from '../../api/httpClient';
-import { EntityCard } from '../../components/EntityCard';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
-import { formatGameDetails } from './formatGameDetails';
 import type { GameDetails, GameSummary } from './gameTypes';
+import { SimilarGamesList } from './SimilarGamesList';
 import { useConfirmGameName } from './useGameMutations';
 
 interface SimilarGamesDialogProps {
@@ -76,33 +75,13 @@ export function SimilarGamesDialog({
             </Button>
           </>
         ) : (
-          <>
-            <Typography color="textSecondary">
-              Ya hay juegos con un nombre parecido a “{typedName}”.
-            </Typography>
-            {similarGames.map((game) => (
-              <EntityCard
-                key={game.id}
-                title={game.name}
-                subtitle={game.year_published === null ? null : String(game.year_published)}
-                details={formatGameDetails(game)}
-                actions={
-                  <Button
-                    color="secondary"
-                    aria-label={`Es este: ${game.name}`}
-                    onClick={() => {
-                      setChosenGame(game);
-                    }}
-                  >
-                    Es este
-                  </Button>
-                }
-              />
-            ))}
-            <Button variant="contained" loading={isAdding} onClick={onDifferentGame}>
-              Ninguno, es otro juego
-            </Button>
-          </>
+          <SimilarGamesList
+            name={typedName}
+            similarGames={similarGames}
+            isSaving={isAdding}
+            onSameGame={setChosenGame}
+            onDifferentGame={onDifferentGame}
+          />
         )}
       </Stack>
     </ResponsiveDialog>

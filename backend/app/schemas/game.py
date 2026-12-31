@@ -39,6 +39,7 @@ class GameSummary(BaseModel):
     minimum_playing_minutes: int | None
     maximum_playing_minutes: int | None
     default_match_mode: MatchMode
+    thumbnail_url: str | None
     is_expansion: bool
     is_in_collection: bool
     is_favorite: bool
@@ -54,6 +55,16 @@ class GameDetails(GameSummary):
     base_games: list[GameSummary]
     expansions: list[GameSummary]
     can_edit: bool
+    can_link: bool
+    """Whether this person can look for the game in BGG to complete it."""
+    can_undo_link: bool
+    bgg_id: int | None
+    description: str | None
+    minimum_age: int | None
+    complexity_weight: float | None
+    bgg_average_rating: float | None
+    cover_image_url: str | None
+    mechanics: list[str]
 
 
 class GameNameMatches(BaseModel):

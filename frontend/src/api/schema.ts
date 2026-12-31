@@ -214,6 +214,133 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bgg/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Availability */
+        get: operations["read_availability_api_bgg_availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bgg/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Games */
+        get: operations["search_games_api_bgg_games_get"];
+        put?: never;
+        /** Add Game */
+        post: operations["add_game_api_bgg_games_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bgg/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Confirmations */
+        get: operations["read_confirmations_api_bgg_confirmations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/bgg-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Link With Bgg
+         * @description The answer can be another game, when that one already existed and both became one.
+         */
+        put: operations["link_with_bgg_api_games__game_id__bgg_link_put"];
+        post?: never;
+        /** Undo Link */
+        delete: operations["undo_link_api_games__game_id__bgg_link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/bgg-link/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Link */
+        post: operations["accept_link_api_games__game_id__bgg_link_acceptance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/bgg-link/dismissal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Candidates */
+        post: operations["dismiss_candidates_api_games__game_id__bgg_link_dismissal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scheduled-tasks/bgg-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Run Bgg Links
+         * @description Vercel calls it once a day, with the secret in the header.
+         */
+        get: operations["run_bgg_links_api_scheduled_tasks_bgg_links_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/games/{game_id}/lists/{game_list}": {
         parameters: {
             query?: never;
@@ -695,6 +822,67 @@ export interface components {
             /** Is Current User */
             is_current_user: boolean;
         };
+        /** BggAddition */
+        BggAddition: {
+            game: components["schemas"]["GameDetails"] | null;
+            /** Similar Games */
+            similar_games: components["schemas"]["GameSummary"][];
+        };
+        /** BggAvailability */
+        BggAvailability: {
+            /** Is Available */
+            is_available: boolean;
+        };
+        /** BggCandidateSummary */
+        BggCandidateSummary: {
+            /** Bgg Id */
+            bgg_id: number;
+            /** Name */
+            name: string;
+            /** Year Published */
+            year_published: number | null;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
+        };
+        /** BggConfirmations */
+        BggConfirmations: {
+            /** Questions */
+            questions: components["schemas"]["BggQuestion"][];
+            /** Linked Games */
+            linked_games: components["schemas"]["BggLinkedGame"][];
+        };
+        /** BggLinkForm */
+        BggLinkForm: {
+            /** Bgg Id */
+            bgg_id: number;
+        };
+        /** BggLinkedGame */
+        BggLinkedGame: {
+            game: components["schemas"]["NamedItem"];
+            /** Year Published */
+            year_published: number | null;
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
+        };
+        /** BggQuestion */
+        BggQuestion: {
+            game: components["schemas"]["NamedItem"];
+            /** Candidates */
+            candidates: components["schemas"]["BggCandidateSummary"][];
+        };
+        /** BggSearchItem */
+        BggSearchItem: {
+            /** Bgg Id */
+            bgg_id: number;
+            /** Name */
+            name: string;
+            /** Year Published */
+            year_published: number | null;
+            /** Is Expansion */
+            is_expansion: boolean;
+            /** Game Id */
+            game_id: number | null;
+        };
         /** Companion */
         Companion: {
             /** Name */
@@ -746,6 +934,8 @@ export interface components {
             /** Maximum Playing Minutes */
             maximum_playing_minutes: number | null;
             default_match_mode: components["schemas"]["MatchMode"];
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
             /** Is Expansion */
             is_expansion: boolean;
             /** Is In Collection */
@@ -760,6 +950,24 @@ export interface components {
             expansions: components["schemas"]["GameSummary"][];
             /** Can Edit */
             can_edit: boolean;
+            /** Can Link */
+            can_link: boolean;
+            /** Can Undo Link */
+            can_undo_link: boolean;
+            /** Bgg Id */
+            bgg_id: number | null;
+            /** Description */
+            description: string | null;
+            /** Minimum Age */
+            minimum_age: number | null;
+            /** Complexity Weight */
+            complexity_weight: number | null;
+            /** Bgg Average Rating */
+            bgg_average_rating: number | null;
+            /** Cover Image Url */
+            cover_image_url: string | null;
+            /** Mechanics */
+            mechanics: string[];
         };
         /** GameForm */
         GameForm: {
@@ -829,6 +1037,8 @@ export interface components {
             /** Maximum Playing Minutes */
             maximum_playing_minutes: number | null;
             default_match_mode: components["schemas"]["MatchMode"];
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
             /** Is Expansion */
             is_expansion: boolean;
             /** Is In Collection */
@@ -872,6 +1082,8 @@ export interface components {
             /** Maximum Playing Minutes */
             maximum_playing_minutes: number | null;
             default_match_mode: components["schemas"]["MatchMode"];
+            /** Thumbnail Url */
+            thumbnail_url: string | null;
             /** Is Expansion */
             is_expansion: boolean;
             /** Is In Collection */
@@ -1098,6 +1310,21 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** NewBggGameForm */
+        NewBggGameForm: {
+            /** Bgg Id */
+            bgg_id: number;
+            /** Searched Name */
+            searched_name: string;
+            game_list?: components["schemas"]["GameList"] | null;
+            /** Same Game Id */
+            same_game_id?: number | null;
+            /**
+             * Is Different Confirmed
+             * @default false
+             */
+            is_different_confirmed: boolean;
+        };
         /** NewGameForm */
         NewGameForm: {
             /** Name */
@@ -1135,6 +1362,29 @@ export interface components {
             token: string;
             /** Password */
             password: string;
+        };
+        /** PendingLinksReport */
+        PendingLinksReport: {
+            /**
+             * Linked
+             * @default 0
+             */
+            linked: number;
+            /**
+             * Asked
+             * @default 0
+             */
+            asked: number;
+            /**
+             * Not Found
+             * @default 0
+             */
+            not_found: number;
+            /**
+             * Is Bgg Available
+             * @default true
+             */
+            is_bgg_available: boolean;
         };
         /** PersonalStatistics */
         PersonalStatistics: {
@@ -1735,6 +1985,288 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_availability_api_bgg_availability_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BggAvailability"];
+                };
+            };
+        };
+    };
+    search_games_api_bgg_games_get: {
+        parameters: {
+            query: {
+                search: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BggSearchItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_game_api_bgg_games_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBggGameForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BggAddition"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_confirmations_api_bgg_confirmations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BggConfirmations"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_with_bgg_api_games__game_id__bgg_link_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BggLinkForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_link_api_games__game_id__bgg_link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_link_api_games__game_id__bgg_link_acceptance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_candidates_api_games__game_id__bgg_link_dismissal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_bgg_links_api_scheduled_tasks_bgg_links_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingLinksReport"];
                 };
             };
             /** @description Validation Error */

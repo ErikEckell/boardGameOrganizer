@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     app_base_url: str = "http://localhost:5173"
     email_delivery: EmailDelivery = EmailDelivery.DISABLED
     email_sender_name: str = "Meeplario"
+    bgg_api_token: SecretStr | None = None
+    cron_secret: SecretStr | None = None
     smtp_host: str = "smtp.gmail.com"
     smtp_port: int = 465
     smtp_user: str | None = None

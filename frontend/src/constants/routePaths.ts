@@ -2,6 +2,7 @@ export const ROUTE_PATHS = {
   home: '/',
   games: '/games',
   addGame: '/games/new',
+  gameConfirmations: '/games/confirmations',
   gameDetails: '/games/:gameId',
   editGame: '/games/:gameId/edit',
   matches: '/matches',

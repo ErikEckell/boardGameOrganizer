@@ -9,17 +9,21 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
+import { CoverImage } from '../components/CoverImage';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
+import { BggInformation } from '../features/bgg/BggInformation';
+import { BggLinkButtons } from '../features/bgg/BggLinkButtons';
+import { formatBggDetails } from '../features/bgg/formatBggDetails';
 import { formatGameDetails } from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
-import { getEditGamePath } from '../features/games/gameLinks';
+import { getEditGamePath, getGamePath } from '../features/games/gameLinks';
 import type { GameDetails, GameList } from '../features/games/gameTypes';
 import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGame } from '../features/games/useGames';
@@ -28,6 +32,8 @@ import { MatchList } from '../features/matches/MatchList';
 import { GameReviewsSection } from '../features/reviews/GameReviewsSection';
 import { GameResults } from '../features/statistics/GameResults';
 import { useNumericParameter } from '../routes/useNumericParameter';
+
+const COVER_SIZE = 128;
 
 interface ListOption {
   gameList: GameList;
@@ -94,6 +100,7 @@ function GameListButtons({ game }: { game: GameDetails }) {
 }
 
 export function GameDetailsPage() {
+  const navigate = useNavigate();
   const gameId = useNumericParameter('gameId');
   const gameQuery = useGame(gameId);
   const { data: user } = useCurrentUser();
@@ -117,15 +124,34 @@ export function GameDetailsPage() {
       >
         {(loadedGame) => (
           <>
-            <Stack spacing={0.5} sx={{ marginBottom: 3 }}>
-              {loadedGame.year_published === null ? null : (
-                <Typography color="textSecondary">{loadedGame.year_published}</Typography>
-              )}
-              {formatGameDetails(loadedGame).map((detail) => (
-                <Typography key={detail}>{detail}</Typography>
-              ))}
+            <Stack direction="row" spacing={2} sx={{ marginBottom: 3 }}>
+              <CoverImage
+                imageUrl={loadedGame.cover_image_url ?? loadedGame.thumbnail_url}
+                size={COVER_SIZE}
+              />
+              <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+                {loadedGame.year_published === null ? null : (
+                  <Typography color="textSecondary">{loadedGame.year_published}</Typography>
+                )}
+                {[...formatGameDetails(loadedGame), ...formatBggDetails(loadedGame)].map(
+                  (detail) => (
+                    <Typography key={detail}>{detail}</Typography>
+                  ),
+                )}
+              </Stack>
             </Stack>
             {user ? <GameListButtons game={loadedGame} /> : null}
+            <BggInformation game={loadedGame} />
+            {loadedGame.can_link || loadedGame.can_undo_link ? (
+              <Stack sx={{ marginBottom: 4 }}>
+                <BggLinkButtons
+                  game={loadedGame}
+                  onLinked={({ id }) => {
+                    void navigate(getGamePath(id), { replace: true });
+                  }}
+                />
+              </Stack>
+            ) : null}
             {loadedGame.base_games.length > 0 ? (
               <PageSection title="Es una expansión de">
                 <ResponsiveGrid>

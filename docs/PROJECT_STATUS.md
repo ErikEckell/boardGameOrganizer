@@ -32,7 +32,7 @@ Se actualiza en cada PR.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
 - Los correos están desactivados hasta configurar Gmail (`EMAIL_DELIVERY`).
 
-### Fase 2: juegos (en curso)
+### Fase 2: juegos
 
 - Un catálogo compartido: cada juego existe una vez y las listas apuntan a él.
 - El mismo nombre con otras mayúsculas, tildes, puntuación o espacios reutiliza el juego. Un nombre parecido ("Asul" y "Azul") pregunta si es el mismo y cómo se escribe. Con distinto número ("Poker" y "Poker 2") son juegos distintos.
@@ -40,6 +40,10 @@ Se actualiza en cada PR.
 - Alta manual, edición por quien lo añadió y expansiones ligadas a su juego base.
 - Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
 - Buscador que admite tildes y errores al escribir.
+- Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
+- Datos de BGG: búsqueda, portada, descripción, mecánicas, dificultad y nota media. Está hecho y probado con respuestas de ejemplo, y apagado hasta tener el token.
+- Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
+- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
 
 ### Fase 3: grupos
 
@@ -75,6 +79,7 @@ Se actualiza en cada PR.
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
+| Tarea diaria de BGG | Pendiente. Una clave larga al azar, solo en Vercel producción | `CRON_SECRET` |
 | Gmail | Falta la dirección. La contraseña de aplicación ya está en Vercel | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
 ### Neon
@@ -116,7 +121,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 ## Pendiente de desarrollar
 
 - **Fase 0:** integración continua.
-- **Fase 2:** búsqueda y portadas de BGG, cron de BGG y comando para unificar juegos repetidos.
+- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
 - **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
 
 Para más adelante:
@@ -131,5 +136,7 @@ Para más adelante:
 
 ## Problemas conocidos
 
+- BGG busca por fragmentos del nombre. Si se escribe mal ("Asul"), no encuentra nada, y la app pide revisar cómo se escribe.
+- La tarea diaria solo corre en producción, así que falta comprobarla después de publicar.
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
 - Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.
