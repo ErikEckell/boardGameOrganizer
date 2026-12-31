@@ -7,6 +7,14 @@ class MatchMode(StrEnum):
     TEAM_BASED = "team_based"
 
 
+class GameDifficulty(StrEnum):
+    """Groups the complexity that BGG gives from 1 to 5, because people do not think in decimals."""
+
+    EASY = "easy"
+    MEDIUM = "medium"
+    HARD = "hard"
+
+
 class GameNameKind(StrEnum):
     PRIMARY = "primary"
     ALTERNATIVE = "alternative"

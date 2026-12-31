@@ -13,9 +13,9 @@ import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SelectField } from '../components/SelectField';
-import { MATCH_MODE_OPTIONS } from '../features/games/formatGameDetails';
+import { GAME_DIFFICULTY_OPTIONS, MATCH_MODE_OPTIONS } from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
-import type { MatchMode } from '../features/games/gameTypes';
+import type { GameDifficulty, MatchMode } from '../features/games/gameTypes';
 import { formatGameOwners } from '../features/groups/formatGroup';
 import { SUGGESTIONS_GROUP_PARAMETER } from '../features/groups/groupLinks';
 import { useGameSuggestions, useGroups } from '../features/groups/useGroups';
@@ -25,11 +25,18 @@ const OWN_GAMES = 'own';
 const PLAYERS_DIGITS = 3;
 const MINUTES_DIGITS = 4;
 const HALF_WIDTH_COLUMNS = 6;
+const SELECT_COLUMNS = { xs: 12, sm: HALF_WIDTH_COLUMNS };
 
 const MODE_OPTIONS: readonly { value: MatchMode | 'any'; label: string }[] = [
   { value: 'any', label: 'De cualquier forma' },
   ...MATCH_MODE_OPTIONS,
 ];
+
+const DIFFICULTY_OPTIONS: readonly { value: GameDifficulty | 'any'; label: string }[] = [
+  { value: 'any', label: 'Cualquiera' },
+  ...GAME_DIFFICULTY_OPTIONS,
+];
+const DIFFICULTY_HELP_TEXT = 'También aparecen los juegos sin dificultad conocida.';
 
 /** Zero cannot be right, so it counts as not filled in. */
 function parsePositiveNumber(text: string): number | null {
@@ -42,6 +49,7 @@ export function SuggestionsPage() {
   const [playersText, setPlayersText] = useState('');
   const [minutesText, setMinutesText] = useState('');
   const [mode, setMode] = useState<MatchMode | 'any'>('any');
+  const [difficulty, setDifficulty] = useState<GameDifficulty | 'any'>('any');
   const [chosenGameId, setChosenGameId] = useState<number | null>(null);
 
   const requestedGroup = searchParameters.get(SUGGESTIONS_GROUP_PARAMETER);
@@ -51,6 +59,7 @@ export function SuggestionsPage() {
     players: parsePositiveNumber(useDebouncedValue(playersText)),
     minutes: parsePositiveNumber(useDebouncedValue(minutesText)),
     mode: mode === 'any' ? null : mode,
+    difficulty: difficulty === 'any' ? null : difficulty,
   });
   const chosenGame = suggestionsQuery.data?.find(({ id }) => id === chosenGameId);
 
@@ -100,8 +109,24 @@ export function SuggestionsPage() {
               maximumDigits={MINUTES_DIGITS}
             />
           </Grid>
+          <Grid size={SELECT_COLUMNS}>
+            <SelectField
+              label="Cómo se juega"
+              options={MODE_OPTIONS}
+              value={mode}
+              onChange={setMode}
+            />
+          </Grid>
+          <Grid size={SELECT_COLUMNS}>
+            <SelectField
+              label="Dificultad"
+              options={DIFFICULTY_OPTIONS}
+              value={difficulty}
+              onChange={setDifficulty}
+              {...(difficulty === 'any' ? {} : { helperText: DIFFICULTY_HELP_TEXT })}
+            />
+          </Grid>
         </Grid>
-        <SelectField label="Cómo se juega" options={MODE_OPTIONS} value={mode} onChange={setMode} />
       </Stack>
       <QueryStateBoundary
         query={suggestionsQuery}

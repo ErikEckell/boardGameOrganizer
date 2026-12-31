@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -105,6 +106,34 @@ def test_suggestions_fit_the_table(
     games = ana.get("/api/game-suggestions", params=filters).json()
 
     assert [game["name"] for game in games] == expected
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "expected"),
+    [
+        ("easy", ["Casero", "Fácil"]),
+        ("medium", ["Casero", "Media alta", "Media baja"]),
+        ("hard", ["Casero", "Difícil"]),
+    ],
+)
+def test_suggestions_by_difficulty_keep_the_games_without_it(
+    ana: Member, database_session: Session, difficulty: str, expected: list[str]
+) -> None:
+    weights = {
+        "Fácil": Decimal("1.99"),
+        "Media baja": Decimal("2.00"),
+        "Media alta": Decimal("2.99"),
+        "Difícil": Decimal("3.00"),
+        "Casero": None,
+    }
+    for name, weight in weights.items():
+        game_ids = insert_games(database_session, name, complexity_weight=weight)
+        insert_list_entries(database_session, GameList.COLLECTION, ana.user_id, *game_ids)
+
+    games = ana.get("/api/game-suggestions", params={"difficulty": difficulty}).json()
+
+    assert [game["name"] for game in games] == expected
+    assert ana.get("/api/game-suggestions", params={"difficulty": "extreme"}).is_error
 
 
 def test_suggestions_of_a_group_include_everyone(
