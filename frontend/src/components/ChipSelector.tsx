@@ -1,12 +1,13 @@
 import CheckIcon from '@mui/icons-material/Check';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
+import type { ReactElement } from 'react';
 
 const COMFORTABLE_HEIGHT_PIXELS = 44;
 
 interface ChipSelectorProps {
   label: string;
-  options: readonly { value: number; label: string }[];
+  options: readonly { value: number; label: string; icon?: ReactElement }[];
   selectedValues: readonly number[];
   onToggle: (value: number) => void;
 }
@@ -24,6 +25,7 @@ export function ChipSelector({ label, options, selectedValues, onToggle }: ChipS
     >
       {options.map((option) => {
         const isSelected = selectedValues.includes(option.value);
+        const icon = isSelected ? <CheckIcon /> : option.icon;
         return (
           <Chip
             key={option.value}
@@ -33,7 +35,7 @@ export function ChipSelector({ label, options, selectedValues, onToggle }: ChipS
             aria-pressed={isSelected}
             color={isSelected ? 'primary' : 'default'}
             variant={isSelected ? 'filled' : 'outlined'}
-            {...(isSelected ? { icon: <CheckIcon /> } : {})}
+            {...(icon ? { icon } : {})}
             onClick={() => {
               onToggle(option.value);
             }}
