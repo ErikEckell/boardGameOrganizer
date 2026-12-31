@@ -262,3 +262,16 @@ def list_primary_names(database_session: Session) -> set[str]:
 def add_games(database_session: Session, games: Sequence[Game]) -> None:
     database_session.add_all(games)
     database_session.flush()
+
+
+def lock_games(database_session: Session, game_ids: Collection[int]) -> set[int]:
+    """Always in the same order, so two changes at once wait instead of blocking each other."""
+    return set(
+        database_session.scalars(
+            select(Game.id).where(Game.id.in_(game_ids)).order_by(Game.id).with_for_update()
+        )
+    )
+
+
+def delete_game(database_session: Session, game_id: int) -> None:
+    database_session.execute(delete(Game).where(Game.id == game_id))
