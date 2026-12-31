@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.enums import EmailActionPurpose, RateLimitedAction
 from app.models.authentication import EmailActionToken, LoginSession, RateLimitEvent
-from app.models.user import User
+from app.models.user import Guest, User
 
 
 def add_login_session(
@@ -46,12 +46,18 @@ def delete_expired_login_sessions(
 def add_email_action_token(
     database_session: Session,
     purpose: EmailActionPurpose,
-    user: User,
+    target: User | Guest,
     token_hash: str,
     expires_at: datetime,
 ) -> None:
     database_session.add(
-        EmailActionToken(purpose=purpose, user=user, token_hash=token_hash, expires_at=expires_at)
+        EmailActionToken(
+            purpose=purpose,
+            user=target if isinstance(target, User) else None,
+            guest=target if isinstance(target, Guest) else None,
+            token_hash=token_hash,
+            expires_at=expires_at,
+        )
     )
     database_session.flush()
 
@@ -78,8 +84,27 @@ def use_email_action_token(
         return None
     return database_session.scalar(
         select(EmailActionToken)
-        .options(joinedload(EmailActionToken.user))
+        .options(joinedload(EmailActionToken.user), joinedload(EmailActionToken.guest))
         .where(EmailActionToken.id == used_token_id)
+    )
+
+
+def find_valid_email_action_token(
+    database_session: Session,
+    purpose: EmailActionPurpose,
+    token_hash: str,
+    current_time: datetime,
+) -> EmailActionToken | None:
+    """Only looks at the token, so it can still be used."""
+    return database_session.scalar(
+        select(EmailActionToken)
+        .options(joinedload(EmailActionToken.user), joinedload(EmailActionToken.guest))
+        .where(
+            EmailActionToken.purpose == purpose,
+            EmailActionToken.token_hash == token_hash,
+            EmailActionToken.expires_at > current_time,
+            EmailActionToken.used_at.is_(None),
+        )
     )
 
 

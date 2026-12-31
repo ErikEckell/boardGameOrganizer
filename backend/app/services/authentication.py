@@ -181,7 +181,7 @@ def reset_password(database_session: Session, password_reset: PasswordResetForm)
         hash_token(password_reset.token),
         get_current_time(),
     )
-    if used_token is None:
+    if used_token is None or used_token.user is None:
         raise AppError(EXPIRED_LINK_MESSAGE)
     user = used_token.user
     user.password_hash = hash_password(password_reset.password)

@@ -38,10 +38,12 @@ class EmailTemplate(StrEnum):
     WELCOME = "welcome"
     PASSWORD_RESET = "password_reset"
     GROUP_INVITATION = "group_invitation"
+    GUEST_INVITATION = "guest_invitation"
 
 
 class EmailActionPurpose(StrEnum):
     PASSWORD_RESET = "password_reset"
+    GUEST_INVITATION = "guest_invitation"
 
 
 class RateLimitedAction(StrEnum):

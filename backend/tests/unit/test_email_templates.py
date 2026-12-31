@@ -11,6 +11,11 @@ VALUES = {
         "group_name": "Los jueves",
         "invite_link": "https://example.com/join/a",
     },
+    EmailTemplate.GUEST_INVITATION: {
+        "inviter": "erik",
+        "guest_name": "Luis",
+        "invite_link": "https://example.com/guest#a",
+    },
 }
 
 
