@@ -24,6 +24,7 @@ import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
+import { TextLink } from '../components/TextLink';
 import { BggInformation } from '../features/bgg/BggInformation';
 import { BggLinkButtons } from '../features/bgg/BggLinkButtons';
 import { formatBggDetails } from '../features/bgg/formatBggDetails';
@@ -35,6 +36,7 @@ import {
 } from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
 import { getEditGamePath, getGamePath } from '../features/games/gameLinks';
+import { GAME_LIST_LABELS, getGameListPath } from '../features/games/gameLists';
 import type { GameDetails, GameList } from '../features/games/gameTypes';
 import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGame } from '../features/games/useGames';
@@ -76,18 +78,18 @@ function GameListButtons({ game }: { game: GameDetails }) {
       excludedIcon: <RadioButtonUncheckedIcon />,
     },
     {
-      gameList: 'favorites',
-      label: 'Favorito',
-      isIncluded: game.is_favorite,
-      includedIcon: <FavoriteIcon />,
-      excludedIcon: <FavoriteBorderIcon />,
-    },
-    {
       gameList: 'wishlist',
       label: 'Lo quiero',
       isIncluded: game.is_in_wishlist,
       includedIcon: <StarIcon />,
       excludedIcon: <StarBorderIcon />,
+    },
+    {
+      gameList: 'favorites',
+      label: 'Favorito',
+      isIncluded: game.is_favorite,
+      includedIcon: <FavoriteIcon />,
+      excludedIcon: <FavoriteBorderIcon />,
     },
   ];
 
@@ -96,8 +98,10 @@ function GameListButtons({ game }: { game: GameDetails }) {
     ({ gameList }) => gameList !== 'wishlist' || !game.is_in_collection,
   );
 
+  const includedLists = options.filter(({ isIncluded }) => isIncluded);
+
   return (
-    <Stack spacing={2} sx={{ marginBottom: 4 }}>
+    <Stack spacing={1} sx={{ marginBottom: 3 }}>
       {changeList.isError ? (
         <Alert severity="error">{getErrorMessage(changeList.error)}</Alert>
       ) : null}
@@ -121,6 +125,20 @@ function GameListButtons({ game }: { game: GameDetails }) {
           </Button>
         ))}
       </ResponsiveGrid>
+      <Stack
+        role="status"
+        direction="row"
+        sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5 }}
+      >
+        <Typography color="textSecondary" sx={{ paddingY: 1.25 }}>
+          {includedLists.length > 0 ? 'Guardado en' : 'Aún no está en ninguna de tus listas.'}
+        </Typography>
+        {includedLists.map(({ gameList }) => (
+          <TextLink key={gameList} to={getGameListPath(gameList)}>
+            {GAME_LIST_LABELS[gameList]}
+          </TextLink>
+        ))}
+      </Stack>
     </Stack>
   );
 }

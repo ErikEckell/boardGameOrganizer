@@ -67,7 +67,13 @@ describe('HomePage', () => {
       'href',
       '/what-to-play',
     );
-    expect(page.getByRole('link', { name: /^Añadir un juego/ })).toBeInTheDocument();
+    for (const [name, path] of [
+      [/^Mis juegos/, '/games?list=collection'],
+      [/^Deseos/, '/games?list=wishlist'],
+      [/^Añadir un juego/, '/games/new'],
+    ] as const) {
+      expect(page.getByRole('link', { name })).toHaveAttribute('href', path);
+    }
     await waitFor(() => {
       expect(page.queryByRole('heading', { name: 'Últimas partidas' })).toBeNull();
     });

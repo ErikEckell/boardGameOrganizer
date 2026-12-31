@@ -77,7 +77,7 @@ ACHIEVEMENTS = (
     Achievement(
         "ten_owned_games",
         "Buena estantería",
-        "Reúne 10 juegos en tu colección.",
+        "Guarda 10 juegos en Mis juegos.",
         AchievementMetric.COLLECTION_GAMES,
         10,
     ),

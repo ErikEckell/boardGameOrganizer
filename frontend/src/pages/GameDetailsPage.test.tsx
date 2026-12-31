@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -50,6 +50,24 @@ describe('GameDetailsPage', () => {
       expect(screen.getByRole('button', { name: 'Lo tengo' })).toBePressed();
     });
     expect(screen.queryByRole('button', { name: 'Lo quiero' })).toBeNull();
+  });
+
+  it.each([
+    { lists: {}, links: [] },
+    { lists: { is_in_wishlist: true }, links: ['/games?list=wishlist'] },
+    {
+      lists: { is_in_collection: true, is_favorite: true },
+      links: ['/games?list=collection', '/games?list=favorites'],
+    },
+  ])('tells in which lists the game is: $links', async ({ lists, links }) => {
+    openPage('/games/1', { 'GET /games/1': { body: buildGameDetails(lists) } });
+
+    const status = await screen.findByText(
+      links.length > 0 ? 'Guardado en' : 'Aún no está en ninguna de tus listas.',
+    );
+    const listLinks = within(status.parentElement as HTMLElement).queryAllByRole('link');
+
+    expect(listLinks.map((link) => link.getAttribute('href'))).toEqual(links);
   });
 
   it.each(['/games/0', '/games/azul', '/games/99999999999999999999'])(
