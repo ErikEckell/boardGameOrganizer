@@ -11,6 +11,8 @@ from sqlalchemy import Engine, inspect, text
 from sqlalchemy.orm import Session
 
 from app.db.session import build_engine, get_database_session
+from app.integrations.email.senders import EmailDeliveryError, OutgoingEmail
+from app.routers.dependencies import get_email_sender, get_optional_email_sender
 from main import create_app
 from tests.database_settings import DatabaseTestSettings, build_isolated_database_url
 
@@ -18,6 +20,19 @@ BACKEND_FOLDER = Path(__file__).parent.parent
 TEST_SERVER_URL = "https://testserver"
 
 ClientFactory = Callable[[], TestClient]
+
+
+class RecordingEmailSender:
+    """Keeps emails in memory, so tests can read them and nothing is really sent."""
+
+    def __init__(self) -> None:
+        self.emails: list[OutgoingEmail] = []
+        self.is_failing = False
+
+    def send(self, email: OutgoingEmail) -> None:
+        if self.is_failing:
+            raise EmailDeliveryError
+        self.emails.append(email)
 
 
 @pytest.fixture(scope="session")
@@ -65,6 +80,7 @@ def database_session(database_engine: Engine) -> Iterator[Session]:
 def application(database_session: Session) -> FastAPI:
     test_application = create_app()
     test_application.dependency_overrides[get_database_session] = lambda: database_session
+    test_application.dependency_overrides[get_optional_email_sender] = lambda: None
     return test_application
 
 
@@ -77,3 +93,19 @@ def create_client(application: FastAPI) -> ClientFactory:
 @pytest.fixture
 def api_client(create_client: ClientFactory) -> TestClient:
     return create_client()
+
+
+@pytest.fixture
+def email_sender(application: FastAPI) -> RecordingEmailSender:
+    """Receives the emails that people ask for."""
+    sender = RecordingEmailSender()
+    application.dependency_overrides[get_email_sender] = lambda: sender
+    return sender
+
+
+@pytest.fixture
+def automatic_email_sender(application: FastAPI) -> RecordingEmailSender:
+    """Receives the emails that the app sends on its own, such as the welcome one."""
+    sender = RecordingEmailSender()
+    application.dependency_overrides[get_optional_email_sender] = lambda: sender
+    return sender

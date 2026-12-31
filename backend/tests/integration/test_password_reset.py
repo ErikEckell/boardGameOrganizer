@@ -11,11 +11,9 @@ from sqlalchemy.orm import Session
 from app.core.clock import get_current_time
 from app.core.config import Settings, get_settings
 from app.core.enums import EmailDelivery, RateLimitedAction
-from app.integrations.email.senders import EmailDeliveryError, OutgoingEmail
 from app.models.authentication import EmailActionToken
-from app.routers.dependencies import get_email_sender
 from app.services.rate_limits import RATE_LIMITS
-from tests.conftest import ClientFactory
+from tests.conftest import ClientFactory, RecordingEmailSender
 from tests.integration.helpers import VALID_PASSWORD, log_in, register
 
 NEW_PASSWORD = "a-new-password"
@@ -23,27 +21,10 @@ ERIK_EMAIL = "erik@example.com"
 MAXIMUM_REQUESTS = RATE_LIMITS[RateLimitedAction.PASSWORD_RESET_REQUEST].maximum_attempts
 
 
-class RecordingEmailSender:
-    def __init__(self) -> None:
-        self.emails: list[OutgoingEmail] = []
-        self.is_failing = False
-
-    def send(self, email: OutgoingEmail) -> None:
-        if self.is_failing:
-            raise EmailDeliveryError
-        self.emails.append(email)
-
-    def read_last_token(self) -> str:
-        link = re.search(r"/reset-password#(\S+)", self.emails[-1].body)
-        assert link is not None
-        return link.group(1)
-
-
-@pytest.fixture
-def email_sender(application: FastAPI) -> RecordingEmailSender:
-    sender = RecordingEmailSender()
-    application.dependency_overrides[get_email_sender] = lambda: sender
-    return sender
+def read_last_token(email_sender: RecordingEmailSender) -> str:
+    link = re.search(r"/reset-password#(\S+)", email_sender.emails[-1].body)
+    assert link is not None
+    return link.group(1)
 
 
 def ask_for_reset(client: TestClient, email: str = ERIK_EMAIL) -> Response:
@@ -61,7 +42,7 @@ def test_reset_changes_the_password_and_closes_other_sessions(
     register(computer)
     assert ask_for_reset(phone, " ERIK@example.com ").status_code == status.HTTP_202_ACCEPTED
 
-    response = choose_password(phone, email_sender.read_last_token())
+    response = choose_password(phone, read_last_token(email_sender))
 
     assert response.json()["username"] == "erik"
     assert email_sender.emails[0].recipient == ERIK_EMAIL
@@ -86,7 +67,7 @@ def test_unknown_email_gets_the_same_answer_and_no_email(
 def test_link_works_only_once(api_client: TestClient, email_sender: RecordingEmailSender) -> None:
     register(api_client)
     ask_for_reset(api_client)
-    token = email_sender.read_last_token()
+    token = read_last_token(email_sender)
 
     assert choose_password(api_client, token).status_code == status.HTTP_200_OK
     repeated = choose_password(api_client, token, "another-password")
@@ -104,7 +85,7 @@ def test_expired_link_is_rejected(
         update(EmailActionToken).values(expires_at=get_current_time() - timedelta(seconds=1))
     )
 
-    response = choose_password(api_client, email_sender.read_last_token())
+    response = choose_password(api_client, read_last_token(email_sender))
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
 
@@ -114,11 +95,11 @@ def test_new_link_cancels_the_previous_one(
 ) -> None:
     register(api_client)
     ask_for_reset(api_client)
-    first_token = email_sender.read_last_token()
+    first_token = read_last_token(email_sender)
     ask_for_reset(api_client)
 
     assert choose_password(api_client, first_token).status_code == status.HTTP_400_BAD_REQUEST
-    second_reset = choose_password(api_client, email_sender.read_last_token())
+    second_reset = choose_password(api_client, read_last_token(email_sender))
     assert second_reset.status_code == status.HTTP_200_OK
 
 
@@ -132,7 +113,7 @@ def test_invalid_password_does_not_waste_the_link(
 ) -> None:
     register(api_client)
     ask_for_reset(api_client)
-    token = email_sender.read_last_token()
+    token = read_last_token(email_sender)
 
     rejected = choose_password(api_client, token, "short")
 
@@ -166,7 +147,7 @@ def test_token_is_not_stored_as_it_is(
     ask_for_reset(api_client)
     saved_token = database_session.scalars(select(EmailActionToken)).one()
 
-    assert saved_token.token_hash != email_sender.read_last_token()
+    assert saved_token.token_hash != read_last_token(email_sender)
 
 
 def test_disabled_emails_are_explained_to_everyone(

@@ -4,6 +4,7 @@ from fastapi import Cookie, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.core.enums import EmailDelivery
 from app.db.session import get_database_session
 from app.integrations.email.senders import EmailSender, build_email_sender
 from app.models.user import User
@@ -34,6 +35,14 @@ def get_email_sender(settings: AppSettings) -> EmailSender:
     return build_email_sender(settings)
 
 
+def get_optional_email_sender(settings: AppSettings) -> EmailSender | None:
+    """For emails that are nice to have, which are skipped when emails are disabled."""
+    if settings.email_delivery is EmailDelivery.DISABLED:
+        return None
+    return build_email_sender(settings)
+
+
 ClientAddress = Annotated[str, Depends(get_client_address)]
 LoggedInUser = Annotated[User, Depends(get_current_user)]
 EmailSenderInUse = Annotated[EmailSender, Depends(get_email_sender)]
+OptionalEmailSender = Annotated[EmailSender | None, Depends(get_optional_email_sender)]

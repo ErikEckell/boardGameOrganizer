@@ -19,7 +19,7 @@ from app.crud.authentication import (
     use_email_action_token,
 )
 from app.crud.users import add_user, find_user_by_email, find_user_by_username
-from app.integrations.email.messages import build_password_reset_email
+from app.integrations.email.messages import build_password_reset_email, build_welcome_email
 from app.integrations.email.senders import EmailDeliveryError, EmailSender
 from app.models.user import UNIQUE_EMAIL_INDEX, UNIQUE_USERNAME_INDEX, User
 from app.schemas.authentication import LoginForm, PasswordResetForm, ProfileForm, RegistrationForm
@@ -62,6 +62,16 @@ def register_user(
         database_session.rollback()
         raise translate_duplicate_user_error(error) from error
     return user
+
+
+def send_welcome_email(user: User, email_sender: EmailSender | None, app_base_url: str) -> None:
+    """The account already exists, so a problem with the email must not look like a failure."""
+    if email_sender is None:
+        return
+    try:
+        email_sender.send(build_welcome_email(user.email, user.username, app_base_url))
+    except EmailDeliveryError:
+        logger.exception("The welcome email could not be sent")
 
 
 def authenticate_user(

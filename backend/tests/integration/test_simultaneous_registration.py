@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_database_session
 from app.models.authentication import RateLimitEvent
 from app.models.user import Player, User
+from app.routers.dependencies import get_optional_email_sender
 from main import create_app
 from tests.conftest import TEST_SERVER_URL
 from tests.integration.helpers import register
@@ -25,6 +26,7 @@ def client_with_real_connections(database_engine: Engine) -> Iterator[TestClient
 
     application = create_app()
     application.dependency_overrides[get_database_session] = provide_database_session
+    application.dependency_overrides[get_optional_email_sender] = lambda: None
     yield TestClient(application, base_url=TEST_SERVER_URL)
     with Session(database_engine) as database_session, database_session.begin():
         for table in (User, Player, RateLimitEvent):
