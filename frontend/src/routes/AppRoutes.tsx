@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router';
 
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { AppLayout } from '../layouts/AppLayout';
+import { PageLoader } from '../layouts/PageLoader';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { lazyPage } from './lazyPage';
@@ -42,10 +43,7 @@ const SuggestionsPage = lazyPage(() => import('../pages/SuggestionsPage'), 'Sugg
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route path={ROUTE_PATHS.home} element={<HomePage />} />
-        <Route path={ROUTE_PATHS.games} element={<GamesPage />} />
-        <Route path={ROUTE_PATHS.gameDetails} element={<GameDetailsPage />} />
+      <Route element={<PageLoader />}>
         <Route path={ROUTE_PATHS.joinGroup} element={<JoinGroupPage />} />
         <Route path={ROUTE_PATHS.guestInvitation} element={<GuestInvitationPage />} />
         <Route path={ROUTE_PATHS.resetPassword} element={<ResetPasswordPage />} />
@@ -54,7 +52,12 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.register} element={<RegisterPage />} />
           <Route path={ROUTE_PATHS.forgotPassword} element={<ForgotPasswordPage />} />
         </Route>
-        <Route element={<SessionRoutes audience="members" />}>
+      </Route>
+      <Route element={<SessionRoutes audience="members" />}>
+        <Route element={<AppLayout />}>
+          <Route path={ROUTE_PATHS.home} element={<HomePage />} />
+          <Route path={ROUTE_PATHS.games} element={<GamesPage />} />
+          <Route path={ROUTE_PATHS.gameDetails} element={<GameDetailsPage />} />
           <Route path={ROUTE_PATHS.addGame} element={<AddGamePage />} />
           <Route path={ROUTE_PATHS.gameConfirmations} element={<GameConfirmationsPage />} />
           <Route path={ROUTE_PATHS.editGame} element={<EditGamePage />} />
@@ -68,8 +71,8 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.rankings} element={<RankingsPage />} />
           <Route path={ROUTE_PATHS.statistics} element={<StatisticsPage />} />
           <Route path={ROUTE_PATHS.profile} element={<ProfilePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

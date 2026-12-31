@@ -1,5 +1,4 @@
 import { EntityCard } from '../../components/EntityCard';
-import { useCurrentUser } from '../auth/useCurrentUser';
 import { FavoriteButton } from './FavoriteButton';
 import { formatGameDetails } from './formatGameDetails';
 import { getGamePath } from './gameLinks';
@@ -12,8 +11,6 @@ interface GameCardProps {
 }
 
 export function GameCard({ game, extraDetails = [] }: GameCardProps) {
-  const { data: user } = useCurrentUser();
-
   return (
     <EntityCard
       title={game.name}
@@ -21,7 +18,7 @@ export function GameCard({ game, extraDetails = [] }: GameCardProps) {
       details={[...formatGameDetails(game), ...extraDetails]}
       imageUrl={game.thumbnail_url}
       to={getGamePath(game.id)}
-      actions={user ? <FavoriteButton game={game} /> : null}
+      actions={<FavoriteButton game={game} />}
     />
   );
 }

@@ -17,7 +17,6 @@ import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
-import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { BggInformation } from '../features/bgg/BggInformation';
 import { BggLinkButtons } from '../features/bgg/BggLinkButtons';
 import { formatBggDetails } from '../features/bgg/formatBggDetails';
@@ -103,7 +102,6 @@ export function GameDetailsPage() {
   const navigate = useNavigate();
   const gameId = useNumericParameter('gameId');
   const gameQuery = useGame(gameId);
-  const { data: user } = useCurrentUser();
   const game = gameQuery.data;
 
   return (
@@ -140,7 +138,7 @@ export function GameDetailsPage() {
                 )}
               </Stack>
             </Stack>
-            {user ? <GameListButtons game={loadedGame} /> : null}
+            <GameListButtons game={loadedGame} />
             <BggInformation game={loadedGame} />
             {loadedGame.can_link || loadedGame.can_undo_link ? (
               <Stack sx={{ marginBottom: 4 }}>
@@ -170,30 +168,26 @@ export function GameDetailsPage() {
                 </ResponsiveGrid>
               </PageSection>
             ) : null}
-            {user ? <GameReviewsSection gameId={gameId} /> : null}
-            {user ? (
-              <PageSection title="Partidas">
-                <GameResults gameId={gameId} />
-                {loadedGame.is_in_collection ? (
-                  <Button
-                    component={Link}
-                    to={getRecordGameMatchPath(gameId)}
-                    variant="outlined"
-                    color="secondary"
-                  >
-                    Registrar partida
-                  </Button>
-                ) : null}
-                <MatchList
-                  filters={{ gameId }}
-                  emptyState={
-                    <Typography color="textSecondary">
-                      Aún no hay partidas de este juego.
-                    </Typography>
-                  }
-                />
-              </PageSection>
-            ) : null}
+            <GameReviewsSection gameId={gameId} />
+            <PageSection title="Partidas">
+              <GameResults gameId={gameId} />
+              {loadedGame.is_in_collection ? (
+                <Button
+                  component={Link}
+                  to={getRecordGameMatchPath(gameId)}
+                  variant="outlined"
+                  color="secondary"
+                >
+                  Registrar partida
+                </Button>
+              ) : null}
+              <MatchList
+                filters={{ gameId }}
+                emptyState={
+                  <Typography color="textSecondary">Aún no hay partidas de este juego.</Typography>
+                }
+              />
+            </PageSection>
           </>
         )}
       </QueryStateBoundary>

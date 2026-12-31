@@ -29,9 +29,10 @@ Se actualiza en cada PR.
 - Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
 - Una sola función, `send_email`, envía cualquier correo a partir de una plantilla de `app/integrations/email/templates/`. Para uno nuevo se añade el archivo y su nombre en `EmailTemplate`.
 - Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
-- Las secciones privadas piden entrar y luego vuelven a donde estabas. Inicio y Juegos se ven sin cuenta.
+- Toda la app pide una cuenta, también la API de juegos. Al entrar se vuelve a donde se iba. Solo se ven sin cuenta el acceso y las invitaciones.
+- Pantalla de acceso propia, sin menú: el meeple avanza una casilla por cada campo completado.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
-- Los correos están desactivados hasta configurar Gmail (`EMAIL_DELIVERY`).
+- Los correos se envían con Gmail en producción. En local están desactivados (`EMAIL_DELIVERY`).
 
 ### Fase 2: juegos
 
@@ -89,8 +90,8 @@ Se actualiza en cada PR.
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
-| Tarea diaria de BGG | Pendiente. Una clave larga al azar, solo en Vercel producción | `CRON_SECRET` |
-| Gmail | Pendiente: Gmail rechaza la dirección con la contraseña de aplicación actual. Los correos siguen desactivados | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
+| Tarea diaria de BGG | Hecho en Vercel producción. Trabaja cuando exista el token | `CRON_SECRET` |
+| Gmail | Hecho en Vercel producción | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
 ### Neon
 

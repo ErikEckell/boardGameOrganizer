@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildGame } from '../test/buildGame';
 import { fillField } from '../test/fillField';
-import { ERIK, LOGGED_OUT, mockApi } from '../test/mockApi';
+import { ERIK, mockApi } from '../test/mockApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { GamesPage } from './GamesPage';
 
@@ -31,14 +31,13 @@ function answerPage(games: unknown[], hasMore = false) {
 
 describe('GamesPage', () => {
   it('shows each game with what is known about it', async () => {
-    mockApi({ 'GET /auth/me': LOGGED_OUT, 'GET /games': answerPage([AZUL, HOMEMADE_GAME]) });
+    mockApi({ 'GET /auth/me': { body: ERIK }, 'GET /games': answerPage([AZUL, HOMEMADE_GAME]) });
     renderWithProviders(<GamesPage />);
 
     const [azulCard, homemadeCard] = await screen.findAllByRole('listitem');
 
     expect(azulCard).toHaveTextContent('Azul20172 a 4 jugadores30 a 45 minutosCompetitivo');
     expect(homemadeCard).toHaveTextContent(/^Juego caseroCooperativo$/);
-    expect(screen.queryByRole('group', { name: 'Lista' })).toBeNull();
   });
 
   it('tells that it is loading', () => {
@@ -79,7 +78,7 @@ describe('GamesPage', () => {
 
   it('explains a search without results', async () => {
     mockApi({
-      'GET /auth/me': LOGGED_OUT,
+      'GET /auth/me': { body: ERIK },
       'GET /games': (_body, parameters) => answerPage(parameters.has('search') ? [] : [AZUL]),
     });
     renderWithProviders(<GamesPage />);
@@ -93,7 +92,7 @@ describe('GamesPage', () => {
 
   it('loads more games when there are more', async () => {
     mockApi({
-      'GET /auth/me': LOGGED_OUT,
+      'GET /auth/me': { body: ERIK },
       'GET /games': (_body, parameters) =>
         parameters.get('page') === '1' ? answerPage([AZUL], true) : answerPage([HOMEMADE_GAME]),
     });

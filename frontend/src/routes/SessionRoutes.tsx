@@ -1,6 +1,7 @@
+import Box from '@mui/material/Box';
 import { Navigate, Outlet, useLocation } from 'react-router';
 
-import { PageContainer } from '../components/PageContainer';
+import { MeepleIcon } from '../components/MeepleIcon';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { APP_NAME } from '../constants/brand';
 import { ROUTE_PATHS } from '../constants/routePaths';
@@ -11,14 +12,19 @@ interface SessionRoutesProps {
   audience: 'members' | 'guests';
 }
 
-/** Private pages ask to log in and then return here. Login pages are skipped with a session. */
+/** Without a session there is only the way in, which later returns here. With one, it is skipped. */
 export function SessionRoutes({ audience }: SessionRoutesProps) {
   const location = useLocation();
   const currentUserQuery = useCurrentUser();
 
   if (currentUserQuery.data === undefined) {
     return (
-      <PageContainer title={APP_NAME}>
+      <Box
+        component="main"
+        sx={{ minHeight: '100dvh', display: 'grid', placeContent: 'center', padding: 3 }}
+      >
+        <title>{APP_NAME}</title>
+        <MeepleIcon color="secondary" sx={{ fontSize: 72, justifySelf: 'center' }} />
         <QueryStateBoundary
           query={currentUserQuery}
           loadingLabel="Cargando"
@@ -26,7 +32,7 @@ export function SessionRoutes({ audience }: SessionRoutesProps) {
         >
           {() => null}
         </QueryStateBoundary>
-      </PageContainer>
+      </Box>
     );
   }
   const isLoggedIn = currentUserQuery.data !== null;
