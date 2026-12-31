@@ -29,6 +29,8 @@ test('someone new saves a game, plays it with their group and reviews it', async
     await page.getByRole('main').getByRole('link', { name: 'Añadir un juego' }).click();
     await page.getByLabel('¿Qué juego quieres añadir?').fill(gameName);
     await press(page, 'Añadirlo a mano');
+    // Its text must also be readable under the mouse.
+    await page.getByRole('button', { name: 'Cooperativo' }).hover();
     await expectUsablePage(page);
     await press(page, 'Añadir juego');
     await expectTitle(page, gameName);

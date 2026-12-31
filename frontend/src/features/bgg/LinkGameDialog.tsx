@@ -4,12 +4,14 @@ import { useState } from 'react';
 
 import { Form } from '../../components/Form';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
+import type { ColumnSpans } from '../../components/ResponsiveGrid';
 import { SearchField } from '../../components/SearchField';
 import type { GameDetails } from '../games/gameTypes';
 import { BggResults } from './BggResults';
-import { useLinkGame } from './useBgg';
+import { useBggSearch, useLinkGame } from './useBgg';
 
-const ONE_COLUMN = { xs: 12 } as const;
+/** The dialog is narrow on every screen. */
+const DIALOG_COLUMN_SPANS: ColumnSpans = { xs: 6 };
 
 interface LinkGameDialogProps {
   game: GameDetails;
@@ -22,6 +24,7 @@ export function LinkGameDialog({ game, onLinked, onClose }: LinkGameDialogProps)
   const linkGame = useLinkGame();
   const [searchText, setSearchText] = useState(game.name);
   const [searchedName, setSearchedName] = useState(game.name);
+  const searchQuery = useBggSearch(searchedName);
 
   return (
     <ResponsiveDialog title="¿Cuál es este juego?" isOpen onClose={onClose}>
@@ -42,10 +45,11 @@ export function LinkGameDialog({ game, onLinked, onClose }: LinkGameDialogProps)
           <SearchField label="Nombre del juego" value={searchText} onValueChange={setSearchText} />
         </Form>
         <BggResults
+          searchQuery={searchQuery}
           searchedName={searchedName}
           chooseLabel="Es este"
           isSaving={linkGame.isPending}
-          columnSpans={ONE_COLUMN}
+          columnSpans={DIALOG_COLUMN_SPANS}
           onChoose={({ bgg_id: bggId }) => {
             linkGame.mutate({ gameId: game.id, bggId }, { onSuccess: onLinked });
           }}
