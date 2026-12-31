@@ -42,7 +42,11 @@ export function EditGamePage() {
           ) : (
             <EmptyState
               title="No puedes editar este juego"
-              description="Solo puede hacerlo quien lo añadió."
+              description={
+                game.bgg_id === null
+                  ? 'Solo puede hacerlo quien lo añadió.'
+                  : 'Sus datos vienen de BoardGameGeek.'
+              }
               action={<TextLink to={getGamePath(gameId)}>Volver al juego</TextLink>}
             />
           )

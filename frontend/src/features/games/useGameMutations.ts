@@ -11,16 +11,17 @@ import type {
   NewGameForm,
 } from './gameTypes';
 
-/** Names and lists of games also appear in matches, rankings and statistics. */
+/** Names and lists of games also appear in matches, rankings, statistics and questions. */
 const DATA_WITH_GAMES = [
   QUERY_KEY_ROOTS.games,
   QUERY_KEY_ROOTS.matches,
   QUERY_KEY_ROOTS.reviews,
   QUERY_KEY_ROOTS.statistics,
+  QUERY_KEY_ROOTS.bggConfirmations,
 ];
 
 /** Only what is on screen loads again now. The rest waits until someone opens it. */
-function useRefreshGames() {
+export function useRefreshGames() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all(DATA_WITH_GAMES.map((root) => queryClient.invalidateQueries({ queryKey: [root] })));

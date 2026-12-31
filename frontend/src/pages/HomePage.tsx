@@ -8,6 +8,7 @@ import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { APP_NAME } from '../constants/brand';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { useCurrentUser } from '../features/auth/useCurrentUser';
+import { ConfirmationsNotice } from '../features/bgg/ConfirmationsNotice';
 
 const FEATURES = [
   { title: 'Tu colección', detail: 'Guarda los juegos que tienes y marca tus favoritos.' },
@@ -55,6 +56,7 @@ function MemberHome({ username }: { username: string }) {
       <Typography component="h2" variant="h6" sx={{ marginBottom: 2, overflowWrap: 'anywhere' }}>
         Hola, {username}
       </Typography>
+      <ConfirmationsNotice />
       <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 4 }}>
         {SHORTCUTS.map(({ title, detail, path }) => (
           <EntityCard key={path} title={title} details={[detail]} to={path} />

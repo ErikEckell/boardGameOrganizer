@@ -6,6 +6,7 @@ import { AddGamePage } from '../pages/AddGamePage';
 import { EditGamePage } from '../pages/EditGamePage';
 import { EditMatchPage } from '../pages/EditMatchPage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
+import { GameConfirmationsPage } from '../pages/GameConfirmationsPage';
 import { GameDetailsPage } from '../pages/GameDetailsPage';
 import { GamesPage } from '../pages/GamesPage';
 import { GroupPage } from '../pages/GroupPage';
@@ -43,6 +44,7 @@ export function AppRoutes() {
         </Route>
         <Route element={<SessionRoutes audience="members" />}>
           <Route path={ROUTE_PATHS.addGame} element={<AddGamePage />} />
+          <Route path={ROUTE_PATHS.gameConfirmations} element={<GameConfirmationsPage />} />
           <Route path={ROUTE_PATHS.editGame} element={<EditGamePage />} />
           <Route path={ROUTE_PATHS.matches} element={<MatchesPage />} />
           <Route path={ROUTE_PATHS.recordMatch} element={<RecordMatchPage />} />
