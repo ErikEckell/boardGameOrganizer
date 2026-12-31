@@ -24,7 +24,7 @@ export function LinkGameDialog({ game, onLinked, onClose }: LinkGameDialogProps)
   const linkGame = useLinkGame();
   const [searchText, setSearchText] = useState(game.name);
   const [searchedName, setSearchedName] = useState(game.name);
-  const searchQuery = useBggSearch(searchedName);
+  const search = useBggSearch(searchedName);
 
   return (
     <ResponsiveDialog title="¿Cuál es este juego?" isOpen onClose={onClose}>
@@ -45,7 +45,7 @@ export function LinkGameDialog({ game, onLinked, onClose }: LinkGameDialogProps)
           <SearchField label="Nombre del juego" value={searchText} onValueChange={setSearchText} />
         </Form>
         <BggResults
-          searchQuery={searchQuery}
+          search={search}
           searchedName={searchedName}
           chooseLabel="Es este"
           isSaving={linkGame.isPending}

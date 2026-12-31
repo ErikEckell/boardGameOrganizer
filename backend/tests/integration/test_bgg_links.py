@@ -17,6 +17,7 @@ from app.models.bgg_link import BggCandidate, BggPendingLink
 from app.models.game import Game, GameName
 from app.routers.dependencies import get_bgg_client
 from app.schemas.bgg import PendingLinksReport
+from app.services.bgg_links import BGG_GAMES_PER_PAGE
 from app.services.bgg_pending_links import check_pending_games
 from tests.bgg_examples import FakeBggClient, build_bgg_game
 from tests.conftest import Member
@@ -78,7 +79,7 @@ def add_by_hand(member: Member, name: str, **changes: Any) -> int:
 def test_two_people_add_the_same_game_from_bgg(
     ana: Member, erik: Member, bgg: FakeBggClient, database_session: Session
 ) -> None:
-    [found] = ana.get("/api/bgg/games", params={"search": "azul"}).json()
+    [found] = ana.get("/api/bgg/games", params={"search": "azul"}).json()["games"]
     assert (found["bgg_id"], found["game_id"]) == (AZUL_ID, None)
 
     game = add_from_bgg(ana)["game"]
@@ -93,7 +94,7 @@ def test_two_people_add_the_same_game_from_bgg(
     assert (game["can_edit"], game["can_link"], game["can_undo_link"]) == (False, False, False)
     assert list_game_names(ana, search="azulejos") == ["Azul"]
     assert list_game_names(erik, list="collection") == ["Azul"]
-    [found] = ana.get("/api/bgg/games", params={"search": "azul"}).json()
+    [found] = ana.get("/api/bgg/games", params={"search": "azul"}).json()["games"]
     assert found["game_id"] == game["id"]
     assert database_session.scalars(select(BggPendingLink)).all() == []
 
@@ -258,7 +259,7 @@ def test_search_shows_covers_and_works_without_them(
     bgg.games[3] = build_bgg_game(3, "Azul Duel")
 
     def read_covers() -> list[tuple[str, str | None]]:
-        results = ana.get("/api/bgg/games", params={"search": "azul"}).json()
+        results = ana.get("/api/bgg/games", params={"search": "azul"}).json()["games"]
         return [(result["name"], result["thumbnail_url"]) for result in results]
 
     assert read_covers() == [("Azul", AZUL.thumbnail_url), ("Azul Duel", None)]
@@ -268,6 +269,32 @@ def test_search_shows_covers_and_works_without_them(
 
     monkeypatch.setattr(bgg, "get_games", fail)
     assert read_covers() == [("Azul", None), ("Azul Duel", None)]
+
+
+def test_search_is_split_in_pages(ana: Member, bgg: FakeBggClient) -> None:
+    bgg.games |= {
+        bgg_id: build_bgg_game(bgg_id, f"Azul {bgg_id}")
+        for bgg_id in range(10, 10 + BGG_GAMES_PER_PAGE)
+    }
+
+    def read_page(**parameters: str | int) -> tuple[list[str], int]:
+        page = ana.get("/api/bgg/games", params={"search": "azul", **parameters}).json()
+        return [game["name"] for game in page["games"]], page["page_count"]
+
+    first_names, page_count = read_page()
+    assert (first_names[0], len(first_names), page_count) == ("Azul", BGG_GAMES_PER_PAGE, 2)
+    last_names, _ = read_page(page=2)
+    assert len(last_names) == 1
+    assert len({*first_names, *last_names}) == BGG_GAMES_PER_PAGE + 1
+    assert read_page(page=3) == ([], 2)
+
+    # A page that is exactly full does not announce an empty one.
+    del bgg.games[10]
+    assert read_page()[1] == 1
+    assert read_page(search="nada") == ([], 0)
+    for wrong_page in (0, "x"):
+        response = ana.get("/api/bgg/games", params={"search": "azul", "page": wrong_page})
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_cover_appears_wherever_the_game_is_named(ana: Member, bgg: FakeBggClient) -> None:

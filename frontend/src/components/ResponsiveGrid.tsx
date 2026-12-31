@@ -15,7 +15,7 @@ export interface ColumnSpans {
 const CARD_COLUMN_SPANS: ColumnSpans = { xs: 12, sm: 6, lg: 4 };
 
 /** For cards with the cover on top, which need less width. */
-export const COVER_CARD_COLUMN_SPANS: ColumnSpans = { xs: 6, sm: 4, lg: 3 };
+export const COVER_CARD_COLUMN_SPANS: ColumnSpans = { xs: 6, sm: 3 };
 
 interface ResponsiveGridProps {
   children: ReactNode;

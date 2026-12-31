@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router';
 import { getErrorMessage } from '../api/httpClient';
 import { EntityCard } from '../components/EntityCard';
 import { OptionToggle } from '../components/OptionToggle';
+import { PagedContent } from '../components/PagedContent';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -22,11 +23,14 @@ import { NewGameEditor } from '../features/games/NewGameEditor';
 import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGames } from '../features/games/useGames';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { usePageNumber } from '../hooks/usePageNumber';
 
 /** Longer than in other searches, because each one also asks BoardGameGeek. */
 const TYPING_PAUSE_MILLISECONDS = 600;
 /** There are games with names this short, such as Go. */
 const MINIMUM_BGG_SEARCH_LENGTH = 2;
+/** As many as in each page of BoardGameGeek. */
+const GAMES_PER_PAGE = 8;
 
 const TARGET_LISTS = [
   { value: 'collection', label: 'Lo tengo' },
@@ -51,12 +55,11 @@ export function AddGamePage() {
   const gamesQuery = useGames({ search }, search !== '');
   const isBggAvailable = useIsBggAvailable();
   const isSearchedInBgg = isBggAvailable === true && search.length >= MINIMUM_BGG_SEARCH_LENGTH;
-  const bggQuery = useBggSearch(search, isSearchedInBgg);
+  const bggSearch = useBggSearch(search, isSearchedInBgg);
+  const [catalogPage, openCatalogPage] = usePageNumber(search);
   const changeGameList = useChangeGameList();
-  // When BoardGameGeek cannot answer, by hand is the only way to add a game.
-  const isMissingInBgg =
-    isBggAvailable === false ||
-    (isSearchedInBgg && (bggQuery.isError || bggQuery.data?.length === 0));
+  // Adding it by hand is offered last, once the person can see what was found.
+  const isSearchFinished = isBggAvailable !== undefined && !bggSearch.query.isLoading;
 
   function openGame({ id }: { id: number }) {
     void navigate(getGamePath(id), { replace: true });
@@ -126,51 +129,61 @@ export function AddGamePage() {
           loadingLabel="Buscando"
           errorMessage="No pudimos buscar. Revisa tu conexión y vuelve a intentarlo."
         >
-          {(games) => (
-            <Stack spacing={3}>
-              {games.length > 0 ? (
-                <ResponsiveGrid columnSpans={COVER_CARD_COLUMN_SPANS}>
-                  {games.map(renderGame)}
-                </ResponsiveGrid>
-              ) : null}
-              {isSearchedInBgg ? (
-                <PageSection title="En BoardGameGeek">
-                  <BggGameAdder
-                    searchQuery={bggQuery}
-                    searchedName={search}
-                    gameList={targetList}
-                    shownGameIds={games.map(({ id }) => id)}
-                    onAdded={openGame}
-                  />
-                </PageSection>
-              ) : null}
-              {isBggAvailable === true && !isSearchedInBgg ? (
-                <Typography color="textSecondary" sx={{ textAlign: 'center' }}>
-                  Escribe al menos {MINIMUM_BGG_SEARCH_LENGTH} letras.
-                </Typography>
-              ) : null}
-              {isMissingInBgg ? (
-                <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
-                  {isSearchedInBgg ? null : (
-                    <Typography color="textSecondary">
-                      {games.length === 0
-                        ? `No encontramos “${search}”.`
-                        : '¿No es ninguno de estos?'}
-                    </Typography>
-                  )}
-                  <Button
-                    variant={games.length === 0 ? 'contained' : 'outlined'}
-                    color={games.length === 0 ? 'primary' : 'secondary'}
-                    onClick={() => {
-                      setIsAddingByHand(true);
-                    }}
+          {(games) => {
+            const hasResults = games.length > 0 || (bggSearch.query.data?.page_count ?? 0) > 0;
+            return (
+              <Stack spacing={3}>
+                {games.length > 0 ? (
+                  <PagedContent
+                    label="Páginas de Meeplario"
+                    page={catalogPage}
+                    pageCount={Math.ceil(games.length / GAMES_PER_PAGE)}
+                    onPageChange={openCatalogPage}
                   >
-                    Añadirlo a mano
-                  </Button>
-                </Stack>
-              ) : null}
-            </Stack>
-          )}
+                    <ResponsiveGrid columnSpans={COVER_CARD_COLUMN_SPANS}>
+                      {games
+                        .slice((catalogPage - 1) * GAMES_PER_PAGE, catalogPage * GAMES_PER_PAGE)
+                        .map(renderGame)}
+                    </ResponsiveGrid>
+                  </PagedContent>
+                ) : null}
+                {isSearchedInBgg ? (
+                  <PageSection title="En BoardGameGeek">
+                    <BggGameAdder
+                      search={bggSearch}
+                      searchedName={search}
+                      gameList={targetList}
+                      shownGameIds={games.map(({ id }) => id)}
+                      onAdded={openGame}
+                    />
+                  </PageSection>
+                ) : null}
+                {isBggAvailable === true && !isSearchedInBgg ? (
+                  <Typography color="textSecondary" sx={{ textAlign: 'center' }}>
+                    Escribe al menos {MINIMUM_BGG_SEARCH_LENGTH} letras.
+                  </Typography>
+                ) : null}
+                {isSearchFinished ? (
+                  <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
+                    <Typography color="textSecondary">
+                      {isBggAvailable || games.length > 0
+                        ? '¿No encuentras lo que buscas?'
+                        : `No encontramos “${search}”.`}
+                    </Typography>
+                    <Button
+                      variant={hasResults ? 'outlined' : 'contained'}
+                      color={hasResults ? 'secondary' : 'primary'}
+                      onClick={() => {
+                        setIsAddingByHand(true);
+                      }}
+                    >
+                      Añadirlo a mano
+                    </Button>
+                  </Stack>
+                ) : null}
+              </Stack>
+            );
+          }}
         </QueryStateBoundary>
       ) : null}
     </PageContainer>

@@ -68,6 +68,28 @@ describe('AddGamePage', () => {
     expect(await screen.findByText('Ya lo tienes')).toBeDisabled();
   });
 
+  it.each([
+    { gameCount: 8, pageCount: 1 },
+    { gameCount: 9, pageCount: 2 },
+  ])('splits $gameCount games of the catalog in $pageCount pages', async (example) => {
+    const games = Array.from({ length: example.gameCount }, (_value, index) =>
+      buildGame({ id: index + 1, name: `Azul ${String(index + 1)}` }),
+    );
+    openPage({ 'GET /games': { body: { games, has_more: false } } });
+
+    await fillField(SEARCH_LABEL, 'azul');
+    await screen.findByRole('button', { name: 'Añadir Azul 8' });
+    expect(screen.queryByRole('button', { name: 'Añadir Azul 9' })).toBeNull();
+
+    if (example.pageCount === 1) {
+      expect(screen.queryByRole('button', { name: 'Siguiente' })).toBeNull();
+      return;
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(screen.getByRole('button', { name: 'Añadir Azul 9' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Añadir Azul 1' })).toBeNull();
+  });
+
   it('adds a game by hand with what is known about it', async () => {
     const addGame = receiveForm({ status: 201, body: buildGameDetails({ id: 5, name: 'Casero' }) });
     openPage({

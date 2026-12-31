@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getFromApi, sendToApi } from '../../api/httpClient';
 import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
+import { usePageNumber } from '../../hooks/usePageNumber';
 import type { GameDetails } from '../games/gameTypes';
 import { useRefreshGames } from '../games/useGameMutations';
 import type {
   BggAddition,
   BggAvailability,
   BggConfirmations,
-  BggSearchItem,
+  BggSearchPage,
   NewBggGameForm,
 } from './bggTypes';
 
@@ -31,27 +32,41 @@ export function useIsBggAvailable(): boolean | undefined {
   return isError ? false : data?.is_available;
 }
 
-/** Each search is asked once, because BoardGameGeek limits how much it answers. */
+/** Each page of a search is asked once, because BoardGameGeek limits how much it answers. */
 export function useBggSearch(name: string, isEnabled = true) {
-  return useQuery({
-    queryKey: [SEARCH_QUERY_KEY, name],
+  const [page, openPage] = usePageNumber(name);
+  const query = useQuery({
+    queryKey: [SEARCH_QUERY_KEY, name, page] as const,
     queryFn: ({ signal }) =>
-      getFromApi<BggSearchItem[]>(
-        `/bgg/games?${new URLSearchParams({ search: name }).toString()}`,
+      getFromApi<BggSearchPage>(
+        `/bgg/games?${new URLSearchParams({ search: name, page: String(page) }).toString()}`,
         signal,
       ),
     staleTime: Infinity,
     retry: false,
     enabled: isEnabled,
+    // While another page loads, it is still known how many there are.
+    placeholderData: (previousPage, previousQuery) =>
+      previousQuery?.queryKey[1] === name ? previousPage : undefined,
   });
+  return { query, page, openPage };
 }
+
+export type BggSearch = ReturnType<typeof useBggSearch>;
 
 /** Saved searches learn that the game is in the catalog, without asking BoardGameGeek again. */
 function useMarkAsKnownGame() {
   const queryClient = useQueryClient();
   return (bggId: number, gameId: number) => {
-    queryClient.setQueriesData<BggSearchItem[]>({ queryKey: [SEARCH_QUERY_KEY] }, (items) =>
-      items?.map((item) => (item.bgg_id === bggId ? { ...item, game_id: gameId } : item)),
+    queryClient.setQueriesData<BggSearchPage>(
+      { queryKey: [SEARCH_QUERY_KEY] },
+      (page) =>
+        page && {
+          ...page,
+          games: page.games.map((game) =>
+            game.bgg_id === bggId ? { ...game, game_id: gameId } : game,
+          ),
+        },
     );
   };
 }

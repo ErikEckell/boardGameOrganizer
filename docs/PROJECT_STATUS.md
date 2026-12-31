@@ -48,7 +48,7 @@ Se actualiza en cada PR.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
 - Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
-- Añadir un juego busca solo en BGG mientras se escribe, desde 2 letras y tras una pausa de 0,6 segundos. Los resultados salen en 2 columnas en el móvil, sin repetir los que ya están en el catálogo. Añadir a mano solo aparece si BGG no encuentra nada o no responde. Cada persona puede hacer 300 consultas por hora.
+- Añadir un juego busca solo en BGG mientras se escribe, desde 2 letras y tras una pausa de 0,6 segundos. Los resultados salen en páginas de 8, en 2 columnas en el móvil y 4 desde tablet, sin repetir los que ya están en el catálogo. Debajo se ofrece siempre añadirlo a mano, por si no está. Cada persona puede hacer 300 consultas por hora.
 - Logo oficial "Powered by BGG", con su versión para el modo oscuro (`PoweredByBgg`), donde aparecen sus datos.
 - Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
 - Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico, usa el año si el nombre se repite y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
@@ -150,7 +150,6 @@ Para más adelante:
 ## Problemas conocidos
 
 - BGG busca por fragmentos del nombre. Si se escribe mal ("Asul"), no encuentra nada, y la app pide revisar cómo se escribe.
-- Un juego casero con un nombre muy común ("Casa") no se puede añadir a mano si BGG tiene juegos parecidos. Se resuelve con un nombre más completo.
 - La tarea diaria completa unos 4 juegos por ejecución, porque espera 5 segundos entre consultas a BGG. El resto queda para el día siguiente.
 - La tarea diaria solo corre en producción, así que falta comprobarla después de publicar.
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
