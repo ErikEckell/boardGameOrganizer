@@ -13,6 +13,7 @@ from sqlalchemy import (
     or_,
     select,
 )
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 
 from app.core.enums import GameList, GameNameKind, MatchMode
@@ -187,6 +188,21 @@ def replace_base_game(
         database_session.flush()
 
 
+def add_expansion_links(database_session: Session, links: Collection[tuple[int, int]]) -> None:
+    """Each link has the base game first. Those that already exist stay as they are."""
+    if links:
+        database_session.execute(
+            insert(GameExpansion)
+            .values(
+                [
+                    {"base_game_id": base_game_id, "expansion_game_id": expansion_game_id}
+                    for base_game_id, expansion_game_id in links
+                ]
+            )
+            .on_conflict_do_nothing()
+        )
+
+
 def find_game(database_session: Session, game_id: int) -> Game | None:
     return database_session.get(Game, game_id)
 
@@ -205,6 +221,23 @@ def find_game_id_by_identical_name(database_session: Session, name: str) -> int 
         .where(func.normalize_game_name(GameName.name) == func.normalize_game_name(name))
         .order_by(GameName.game_id)
         .limit(1)
+    )
+
+
+def list_unlinked_game_ids(
+    database_session: Session, game_ids: Collection[int], identical_name: str
+) -> list[int]:
+    """Games without data from BGG: those with that name first, and then those of the list."""
+    has_identical_name = exists().where(
+        GameName.game_id == Game.id,
+        func.normalize_game_name(GameName.name) == func.normalize_game_name(identical_name),
+    )
+    return list(
+        database_session.scalars(
+            select(Game.id)
+            .where(Game.bgg_id.is_(None), or_(Game.id.in_(game_ids), has_identical_name))
+            .order_by(has_identical_name.desc(), Game.id)
+        )
     )
 
 

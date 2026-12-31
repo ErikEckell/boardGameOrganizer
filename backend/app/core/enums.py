@@ -13,6 +13,21 @@ class GameNameKind(StrEnum):
     MISSPELLING = "misspelling"
 
 
+class GameNameSource(StrEnum):
+    """Names from BGG disappear if someone undoes the link with it."""
+
+    USER = "user"
+    BGG = "bgg"
+
+
+class BggLinkStatus(StrEnum):
+    """Why a game added by hand has no data from BGG yet."""
+
+    PENDING = "pending"
+    NEEDS_CONFIRMATION = "needs_confirmation"
+    DISMISSED = "dismissed"
+
+
 class GameList(StrEnum):
     """The lists each person keeps. They point to games of the shared catalog."""
 
@@ -51,3 +66,4 @@ class RateLimitedAction(StrEnum):
     REGISTRATION = "registration"
     PASSWORD_RESET_REQUEST = "password_reset_request"
     EMAIL_INVITATION = "email_invitation"
+    BGG_REQUEST = "bgg_request"

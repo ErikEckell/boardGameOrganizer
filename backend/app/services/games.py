@@ -8,6 +8,11 @@ from app.core.errors import (
     NotFoundError,
     NotLoggedInError,
 )
+from app.crud.bgg_links import (
+    add_pending_link,
+    find_hand_written_details,
+    list_mechanic_names,
+)
 from app.crud.games import (
     GameRow,
     add_game_name,
@@ -55,6 +60,7 @@ def build_game_summary(row: GameRow) -> GameSummary:
         minimum_playing_minutes=game.minimum_playing_minutes,
         maximum_playing_minutes=game.maximum_playing_minutes,
         default_match_mode=game.default_match_mode,
+        thumbnail_url=game.thumbnail_url,
         is_expansion=row.is_expansion,
         is_in_collection=row.is_in_collection,
         is_favorite=row.is_favorite,
@@ -107,11 +113,24 @@ def get_game_details(database_session: Session, user: User | None, game_id: int)
     expansions = list_game_rows_by_id(
         database_session, user_id, list_expansion_ids(database_session, game_id)
     )
+    is_creator = user_id is not None and row.game.created_by_user_id == user_id
+    is_linked = row.game.bgg_id is not None
     return GameDetails(
         **build_game_summary(row).model_dump(),
         base_games=[build_game_summary(base_game) for base_game in base_games],
         expansions=[build_game_summary(expansion) for expansion in expansions],
-        can_edit=user_id is not None and row.game.created_by_user_id == user_id,
+        can_edit=is_creator and not is_linked,
+        can_link=is_creator and not is_linked,
+        can_undo_link=is_creator
+        and is_linked
+        and find_hand_written_details(database_session, game_id) is not None,
+        bgg_id=row.game.bgg_id,
+        description=row.game.description,
+        minimum_age=row.game.minimum_age,
+        complexity_weight=row.game.complexity_weight,
+        bgg_average_rating=row.game.bgg_average_rating,
+        cover_image_url=row.game.cover_image_url,
+        mechanics=list(list_mechanic_names(database_session, game_id)) if is_linked else [],
     )
 
 
@@ -159,6 +178,7 @@ def add_game(database_session: Session, user: User, form: NewGameForm) -> tuple[
         )
         add_games(database_session, [game])
         replace_base_game(database_session, game.id, form.base_game_id)
+        add_pending_link(database_session, game.id)
         game_id = game.id
     if form.game_list is not None:
         put_game_in_list(database_session, form.game_list, user.id, game_id)
@@ -177,6 +197,8 @@ def update_game(database_session: Session, user: User, game_id: int, form: GameF
     game = get_existing_game(database_session, game_id)
     if game.created_by_user_id != user.id:
         raise ForbiddenError("Solo quien añadió este juego puede editarlo.")
+    if game.bgg_id is not None:
+        raise ConflictError("Los datos de este juego vienen de BoardGameGeek.")
     reserve_game_name(database_session, form.name)
     if find_game_id_by_identical_name(database_session, form.name) not in (None, game.id):
         raise InvalidFieldError("name", NAME_IN_USE_MESSAGE)
@@ -202,7 +224,8 @@ def confirm_game_name(
         # Any other text would let people rename a game to something unrelated.
         if game.id not in find_similar_game_ids(database_session, form.name):
             raise InvalidFieldError("name", "Ese nombre no se parece al de este juego.")
-        if form.is_correct_name:
+        # A game from BGG already has its official name.
+        if form.is_correct_name and game.bgg_id is None:
             find_primary_name(database_session, game.id).kind = GameNameKind.MISSPELLING
             database_session.flush()
             add_game_name(database_session, game.id, form.name, GameNameKind.PRIMARY)

@@ -45,6 +45,7 @@ def test_games_list_shows_unknown_values_as_null(
         "is_in_collection": False,
         "is_favorite": False,
         "is_in_wishlist": False,
+        "thumbnail_url": None,
     }
 
 

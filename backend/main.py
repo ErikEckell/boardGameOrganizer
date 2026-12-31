@@ -3,6 +3,7 @@ from fastapi import APIRouter, FastAPI
 from app.core.errors import register_error_handlers
 from app.routers import (
     authentication,
+    bgg,
     game_lists,
     games,
     groups,
@@ -27,6 +28,9 @@ def create_app() -> FastAPI:
     api_router.include_router(health.router)
     api_router.include_router(authentication.router)
     api_router.include_router(games.router)
+    api_router.include_router(bgg.router)
+    api_router.include_router(bgg.links_router)
+    api_router.include_router(bgg.scheduled_tasks_router)
     api_router.include_router(game_lists.router)
     api_router.include_router(groups.router)
     api_router.include_router(groups.invites_router)

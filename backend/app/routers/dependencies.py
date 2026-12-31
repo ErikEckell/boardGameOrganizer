@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.enums import EmailDelivery
 from app.db.session import get_database_session
+from app.integrations.bgg.client import BggClient, build_bgg_client
 from app.integrations.email.senders import EmailSender, build_email_sender
 from app.models.user import User
 from app.services.authentication import find_logged_in_user, get_logged_in_user
@@ -48,8 +49,13 @@ def get_optional_email_sender(settings: AppSettings) -> EmailSender | None:
     return build_email_sender(settings)
 
 
+def get_bgg_client(settings: AppSettings) -> BggClient | None:
+    return build_bgg_client(settings)
+
+
 ClientAddress = Annotated[str, Depends(get_client_address)]
 LoggedInUser = Annotated[User, Depends(get_current_user)]
 OptionalUser = Annotated[User | None, Depends(find_current_user)]
 EmailSenderInUse = Annotated[EmailSender, Depends(get_email_sender)]
 OptionalEmailSender = Annotated[EmailSender | None, Depends(get_optional_email_sender)]
+OptionalBggClient = Annotated[BggClient | None, Depends(get_bgg_client)]
