@@ -7,7 +7,6 @@ from sqlalchemy import (
     case,
     delete,
     exists,
-    false,
     func,
     literal,
     or_,
@@ -53,11 +52,11 @@ def _is_in_any_list(game_list: GameList, user_ids: Collection[int]) -> ColumnEle
     return exists().where(model.user_id.in_(user_ids), model.game_id == Game.id)
 
 
-def _is_in_list(game_list: GameList, user_id: int | None) -> ColumnElement[bool]:
-    return false() if user_id is None else _is_in_any_list(game_list, [user_id])
+def _is_in_list(game_list: GameList, user_id: int) -> ColumnElement[bool]:
+    return _is_in_any_list(game_list, [user_id])
 
 
-def _select_game_rows(user_id: int | None) -> Select[Game, str, bool, bool, bool, bool]:
+def _select_game_rows(user_id: int) -> Select[Game, str, bool, bool, bool, bool]:
     return select(
         Game,
         PrimaryName.name,
@@ -80,7 +79,7 @@ def _read_game_rows(
 def list_game_rows(
     database_session: Session,
     *,
-    user_id: int | None,
+    user_id: int,
     search: str | None,
     game_list: GameList | None,
     list_owner_ids: Collection[int],
@@ -120,7 +119,7 @@ def list_game_rows(
 
 
 def list_game_rows_by_id(
-    database_session: Session, user_id: int | None, game_ids: Sequence[int]
+    database_session: Session, user_id: int, game_ids: Sequence[int]
 ) -> list[GameRow]:
     return _read_game_rows(
         database_session,

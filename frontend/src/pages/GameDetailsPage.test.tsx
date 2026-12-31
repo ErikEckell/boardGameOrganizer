@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../routes/AppRoutes';
 import { buildGame, buildGameDetails } from '../test/buildGame';
 import { fillField } from '../test/fillField';
-import { ERIK, LOGGED_OUT, mockApi, type MockedAnswer, type MockedRoutes } from '../test/mockApi';
+import { ERIK, mockApi, type MockedAnswer, type MockedRoutes } from '../test/mockApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 
 function openPage(path: string, routes: MockedRoutes) {
@@ -50,17 +50,6 @@ describe('GameDetailsPage', () => {
       expect(screen.getByRole('button', { name: 'Lo tengo' })).toBePressed();
     });
     expect(screen.queryByRole('button', { name: 'Lo quiero' })).toBeNull();
-  });
-
-  it('only shows information without a session', async () => {
-    openPage('/games/1', {
-      'GET /auth/me': LOGGED_OUT,
-      'GET /games/1': { body: buildGameDetails() },
-    });
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Azul' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Lo tengo' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull();
   });
 
   it.each(['/games/0', '/games/azul', '/games/99999999999999999999'])(

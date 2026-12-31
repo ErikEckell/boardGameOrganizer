@@ -11,7 +11,6 @@ import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SearchField } from '../components/SearchField';
 import { ROUTE_PATHS } from '../constants/routePaths';
-import { useCurrentUser } from '../features/auth/useCurrentUser';
 import { GameCard } from '../features/games/GameCard';
 import type { GameList } from '../features/games/gameTypes';
 import { useGames } from '../features/games/useGames';
@@ -47,19 +46,13 @@ const EMPTY_VIEW_TEXTS: Record<GamesView, { title: string; description: string }
 };
 
 export function GamesPage() {
-  const { data: user, isPending: isLoadingUser } = useCurrentUser();
   const [searchParameters, setSearchParameters] = useSearchParams();
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim());
 
   const requestedView = searchParameters.get(VIEW_PARAMETER);
-  const memberView =
-    GAMES_VIEWS.find(({ value }) => value === requestedView)?.value ?? 'collection';
-  const view = user ? memberView : 'catalog';
-  const gamesQuery = useGames(
-    { search, gameList: view === 'catalog' ? undefined : view },
-    !isLoadingUser,
-  );
+  const view = GAMES_VIEWS.find(({ value }) => value === requestedView)?.value ?? 'collection';
+  const gamesQuery = useGames({ search, gameList: view === 'catalog' ? undefined : view });
 
   const addGameButton = (
     <Button component={Link} to={ROUTE_PATHS.addGame} variant="contained">
@@ -77,16 +70,14 @@ export function GamesPage() {
       }
     >
       <Stack spacing={2} sx={{ marginBottom: 3 }}>
-        {user ? (
-          <OptionToggle
-            label="Lista"
-            options={GAMES_VIEWS}
-            value={view}
-            onChange={(selectedView) => {
-              setSearchParameters({ [VIEW_PARAMETER]: selectedView }, { replace: true });
-            }}
-          />
-        ) : null}
+        <OptionToggle
+          label="Lista"
+          options={GAMES_VIEWS}
+          value={view}
+          onChange={(selectedView) => {
+            setSearchParameters({ [VIEW_PARAMETER]: selectedView }, { replace: true });
+          }}
+        />
         <SearchField label="Buscar un juego" value={searchText} onValueChange={setSearchText} />
       </Stack>
       <QueryStateBoundary

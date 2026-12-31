@@ -1,11 +1,11 @@
 import { useLocation } from 'react-router';
 
+import { AccessContainer } from '../components/AccessContainer';
 import { Form } from '../components/Form';
 import { FormTextField } from '../components/FormTextField';
-import { PageContainer } from '../components/PageContainer';
 import { PasswordField } from '../components/PasswordField';
-import { TextLink } from '../components/TextLink';
 import { ROUTE_PATHS } from '../constants/routePaths';
+import { OtherAccessButton } from '../features/auth/OtherAccessButton';
 import { useRegister } from '../features/auth/useAuthMutations';
 import { UsernameField } from '../features/auth/UsernameField';
 import { useFormFields } from '../hooks/useFormFields';
@@ -20,15 +20,19 @@ export function RegisterPage() {
   );
 
   return (
-    <PageContainer title="Crear cuenta">
+    <AccessContainer
+      title="Crear cuenta"
+      description="Es gratis, y todo lo que guardes queda en tu cuenta."
+      fieldValues={Object.values(values)}
+    >
       <Form
         submitLabel="Crear cuenta"
         isSubmitting={register.isPending}
         error={register.error}
         footer={
-          <TextLink to={ROUTE_PATHS.login} state={readLocationState(location)}>
+          <OtherAccessButton to={ROUTE_PATHS.login} state={readLocationState(location)}>
             Ya tengo una cuenta
-          </TextLink>
+          </OtherAccessButton>
         }
         onSubmit={() => {
           register.mutate(values);
@@ -49,6 +53,6 @@ export function RegisterPage() {
           helperText="Al menos 8 caracteres."
         />
       </Form>
-    </PageContainer>
+    </AccessContainer>
   );
 }

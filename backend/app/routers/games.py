@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, Response, status
 
 from app.core.enums import GameList
-from app.routers.dependencies import DatabaseSession, LoggedInUser, OptionalUser
+from app.routers.dependencies import DatabaseSession, LoggedInUser
 from app.schemas.game import (
     MAXIMUM_ID,
     MAXIMUM_SEARCH_LENGTH,
@@ -34,7 +34,7 @@ GameId = Annotated[int, Path(ge=1, le=MAXIMUM_ID)]
 @router.get("")
 def read_games(
     database_session: DatabaseSession,
-    user: OptionalUser,
+    user: LoggedInUser,
     search: Annotated[str | None, Query(max_length=MAXIMUM_SEARCH_LENGTH)] = None,
     game_list: Annotated[GameList | None, Query(alias="list")] = None,
     page_number: Annotated[int, Query(alias="page", ge=1, le=MAXIMUM_PAGE_NUMBER)] = 1,
@@ -62,7 +62,7 @@ def read_name_matches(
 
 @router.get("/{game_id}")
 def read_game(
-    game_id: GameId, database_session: DatabaseSession, user: OptionalUser
+    game_id: GameId, database_session: DatabaseSession, user: LoggedInUser
 ) -> GameDetails:
     return get_game_details(database_session, user, game_id)
 

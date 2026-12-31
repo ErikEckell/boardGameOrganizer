@@ -11,7 +11,11 @@ test('someone new saves a game, plays it with their group and reviews it', async
 
   await test.step('creates an account', async () => {
     await page.goto('/');
-    await page.getByRole('main').getByRole('link', { name: 'Crear cuenta' }).click();
+    await expectTitle(page, 'Entrar');
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+    await expectUsablePage(page);
+    await page.getByRole('link', { name: 'Crear una cuenta' }).click();
+    await expectTitle(page, 'Crear cuenta');
     await expectUsablePage(page);
     await fillRegistration(page, username);
     await expect(page.getByText(`Hola, ${username}`)).toBeVisible();

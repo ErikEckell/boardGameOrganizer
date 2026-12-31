@@ -1,11 +1,12 @@
 import { useLocation } from 'react-router';
 
+import { AccessContainer } from '../components/AccessContainer';
 import { Form } from '../components/Form';
 import { FormTextField } from '../components/FormTextField';
-import { PageContainer } from '../components/PageContainer';
 import { PasswordField } from '../components/PasswordField';
 import { TextLink } from '../components/TextLink';
 import { ROUTE_PATHS } from '../constants/routePaths';
+import { OtherAccessButton } from '../features/auth/OtherAccessButton';
 import { useLogin } from '../features/auth/useAuthMutations';
 import { useFormFields } from '../hooks/useFormFields';
 import { readLocationState } from '../routes/returnPath';
@@ -16,7 +17,11 @@ export function LoginPage() {
   const { values, getFieldProps } = useFormFields({ email: '', password: '' }, login.error);
 
   return (
-    <PageContainer title="Entrar">
+    <AccessContainer
+      title="Entrar"
+      description="Tus juegos y partidas te esperan."
+      fieldValues={Object.values(values)}
+    >
       <Form
         submitLabel="Entrar"
         isSubmitting={login.isPending}
@@ -24,9 +29,9 @@ export function LoginPage() {
         footer={
           <>
             <TextLink to={ROUTE_PATHS.forgotPassword}>Olvidé mi contraseña</TextLink>
-            <TextLink to={ROUTE_PATHS.register} state={readLocationState(location)}>
+            <OtherAccessButton to={ROUTE_PATHS.register} state={readLocationState(location)}>
               Crear una cuenta
-            </TextLink>
+            </OtherAccessButton>
           </>
         }
         onSubmit={() => {
@@ -45,6 +50,6 @@ export function LoginPage() {
           autoComplete="current-password"
         />
       </Form>
-    </PageContainer>
+    </AccessContainer>
   );
 }
