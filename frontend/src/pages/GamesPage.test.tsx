@@ -40,6 +40,25 @@ describe('GamesPage', () => {
     expect(homemadeCard).toHaveTextContent(/^Juego caseroCooperativo$/);
   });
 
+  it.each([
+    {
+      source: 'BoardGameGeek',
+      game: { ...AZUL, thumbnail_url: 'https://images.example/azul.png' },
+    },
+    { source: 'a person', game: HOMEMADE_GAME },
+  ])('names BoardGameGeek only when it gave the data: $source', async ({ source, game }) => {
+    mockApi({ 'GET /auth/me': { body: ERIK }, 'GET /games': answerPage([game]) });
+    renderWithProviders(<GamesPage />);
+    await screen.findByRole('heading', { name: game.name });
+
+    const logo = screen.queryByRole('link', { name: 'Powered by BGG' });
+    if (source === 'BoardGameGeek') {
+      expect(logo).toHaveAttribute('href', 'https://boardgamegeek.com');
+    } else {
+      expect(logo).toBeNull();
+    }
+  });
+
   it('tells that it is loading', () => {
     vi.stubGlobal(
       'fetch',
