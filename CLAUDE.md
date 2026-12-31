@@ -66,6 +66,7 @@ Además:
 - Sin cuenta no se ve la app. Entrar, crear la cuenta, recuperarla y las invitaciones tienen su propia pantalla, sin menú, con `AccessContainer`.
 - En la app, el título de cada página va en el encabezado, con la prop `title` de `PageContainer`. No se escriben títulos sueltos en el contenido.
 - Colores solo desde el theme. No se escriben colores fuera de `src/theme/`.
+- Cada persona se muestra con un meeple (`MeepleRow`) y cada juego con `CoverImage`. Su color sale de `getPieceColor`, para que sea siempre el mismo.
 
 ## Trabajo
 
