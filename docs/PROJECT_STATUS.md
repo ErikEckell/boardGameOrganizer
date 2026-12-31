@@ -15,10 +15,13 @@ Se actualiza en cada PR.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
 - Encabezado fijo con el título de cada página, dentro de `PageContainer`.
-- Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
+- Lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
 - Integración continua con GitHub Actions: formato, lint, tipos, tests y build en cada PR.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
+- Aspecto propio en toda la app: títulos con Gabarito, un meeple de color para cada persona y una caja con sus iniciales para cada juego sin portada. Los colores salen del nombre (`theme/pieceColors.ts`), así que no se guardan.
+- Inicio con acceso a ¿Qué jugamos hoy?, las últimas partidas, atajos y los números propios.
+- Botón para volver en las páginas que no están en la navegación, porque la app instalada no tiene los del navegador.
 
 ### Fase 1: usuarios
 
@@ -131,7 +134,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 ## Pendiente de desarrollar
 
-- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
+- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto), añadir la dificultad a ¿Qué jugamos hoy? y mostrar la portada también en partidas, rankings y estadísticas, donde ahora salen las iniciales
 
 Para más adelante:
 

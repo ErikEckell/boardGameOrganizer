@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Link, Route, Routes, useNavigate } from 'react-router';
+import { Link, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageContainer } from '../components/PageContainer';
@@ -18,19 +18,7 @@ function FirstPage() {
 }
 
 function SecondPage() {
-  const navigate = useNavigate();
-  return (
-    <PageContainer title="Segunda">
-      <button
-        type="button"
-        onClick={() => {
-          void navigate(-1);
-        }}
-      >
-        Volver
-      </button>
-    </PageContainer>
-  );
+  return <PageContainer title="Segunda">Nada que ver aquí.</PageContainer>;
 }
 
 beforeEach(() => {

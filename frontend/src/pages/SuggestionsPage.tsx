@@ -1,3 +1,4 @@
+import CasinoIcon from '@mui/icons-material/CasinoOutlined';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
@@ -115,7 +116,13 @@ export function SuggestionsPage() {
             />
           ) : (
             <>
-              <Button fullWidth variant="contained" onClick={chooseAtRandom}>
+              <Button
+                variant="contained"
+                size="large"
+                startIcon={<CasinoIcon />}
+                onClick={chooseAtRandom}
+                sx={{ width: { xs: '100%', md: 'auto' } }}
+              >
                 Elegir uno al azar
               </Button>
               <Stack aria-live="polite" sx={{ marginTop: 3 }}>

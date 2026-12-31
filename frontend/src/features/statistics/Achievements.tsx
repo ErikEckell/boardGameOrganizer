@@ -1,4 +1,5 @@
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import Avatar from '@mui/material/Avatar';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -19,9 +20,17 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
   return (
     <Card variant="outlined" sx={{ height: '100%' }}>
       <CardContent component={Stack} spacing={1}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <EmojiEventsIcon color={isUnlocked ? 'secondary' : 'disabled'} />
-          <Typography component="h3" variant="subtitle1">
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+          <Avatar
+            sx={{
+              ...(isUnlocked
+                ? { backgroundColor: 'primary.main', color: 'primary.contrastText' }
+                : { backgroundColor: 'action.hover', color: 'text.disabled' }),
+            }}
+          >
+            <EmojiEventsIcon />
+          </Avatar>
+          <Typography component="h3" variant="h6">
             {name}
           </Typography>
         </Stack>

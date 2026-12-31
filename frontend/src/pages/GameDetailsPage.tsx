@@ -1,7 +1,13 @@
+import CasinoIcon from '@mui/icons-material/CasinoOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import EventIcon from '@mui/icons-material/Event';
+import ExtensionIcon from '@mui/icons-material/Extension';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import GroupsIcon from '@mui/icons-material/Groups';
+import InfoIcon from '@mui/icons-material/InfoOutlined';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import Alert from '@mui/material/Alert';
@@ -13,6 +19,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
 import { CoverImage } from '../components/CoverImage';
+import { type Fact, FactList } from '../components/FactList';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -20,7 +27,12 @@ import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { BggInformation } from '../features/bgg/BggInformation';
 import { BggLinkButtons } from '../features/bgg/BggLinkButtons';
 import { formatBggDetails } from '../features/bgg/formatBggDetails';
-import { formatGameDetails } from '../features/games/formatGameDetails';
+import {
+  EXPANSION_LABEL,
+  formatPlayerRange,
+  formatPlayingTimeRange,
+  MATCH_MODE_LABELS,
+} from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
 import { getEditGamePath, getGamePath } from '../features/games/gameLinks';
 import type { GameDetails, GameList } from '../features/games/gameTypes';
@@ -40,6 +52,17 @@ interface ListOption {
   isIncluded: boolean;
   includedIcon: ReactNode;
   excludedIcon: ReactNode;
+}
+
+function listGameFacts(game: GameDetails): Fact[] {
+  return [
+    game.year_published === null ? null : { Icon: EventIcon, text: String(game.year_published) },
+    { Icon: GroupsIcon, text: formatPlayerRange(game) },
+    { Icon: ScheduleIcon, text: formatPlayingTimeRange(game) },
+    { Icon: CasinoIcon, text: MATCH_MODE_LABELS[game.default_match_mode] },
+    game.is_expansion ? { Icon: ExtensionIcon, text: EXPANSION_LABEL } : null,
+    ...formatBggDetails(game).map((text) => ({ Icon: InfoIcon, text })),
+  ].filter((fact): fact is Fact => fact !== null && fact.text !== null);
 }
 
 function GameListButtons({ game }: { game: GameDetails }) {
@@ -68,31 +91,35 @@ function GameListButtons({ game }: { game: GameDetails }) {
     },
   ];
 
+  // A game that is already owned is no longer wished.
+  const visibleOptions = options.filter(
+    ({ gameList }) => gameList !== 'wishlist' || !game.is_in_collection,
+  );
+
   return (
     <Stack spacing={2} sx={{ marginBottom: 4 }}>
       {changeList.isError ? (
         <Alert severity="error">{getErrorMessage(changeList.error)}</Alert>
       ) : null}
-      <ResponsiveGrid columnSpans={{ xs: 12, sm: 4 }}>
-        {options
-          // A game that is already owned is no longer wished.
-          .filter(({ gameList }) => gameList !== 'wishlist' || !game.is_in_collection)
-          .map(({ gameList, label, isIncluded, includedIcon, excludedIcon }) => (
-            <Button
-              key={gameList}
-              fullWidth
-              variant={isIncluded ? 'contained' : 'outlined'}
-              color={isIncluded ? 'primary' : 'secondary'}
-              startIcon={isIncluded ? includedIcon : excludedIcon}
-              aria-pressed={isIncluded}
-              disabled={changeList.isPending}
-              onClick={() => {
-                changeList.mutate({ gameId: game.id, gameList, isIncluded: !isIncluded });
-              }}
-            >
-              {label}
-            </Button>
-          ))}
+      <ResponsiveGrid
+        columnSpans={visibleOptions.length === 2 ? { xs: 6, md: 3 } : { xs: 12, sm: 4 }}
+      >
+        {visibleOptions.map(({ gameList, label, isIncluded, includedIcon, excludedIcon }) => (
+          <Button
+            key={gameList}
+            fullWidth
+            variant={isIncluded ? 'contained' : 'outlined'}
+            color={isIncluded ? 'primary' : 'secondary'}
+            startIcon={isIncluded ? includedIcon : excludedIcon}
+            aria-pressed={isIncluded}
+            disabled={changeList.isPending}
+            onClick={() => {
+              changeList.mutate({ gameId: game.id, gameList, isIncluded: !isIncluded });
+            }}
+          >
+            {label}
+          </Button>
+        ))}
       </ResponsiveGrid>
     </Stack>
   );
@@ -124,19 +151,11 @@ export function GameDetailsPage() {
           <>
             <Stack direction="row" spacing={2} sx={{ marginBottom: 3 }}>
               <CoverImage
+                name={loadedGame.name}
                 imageUrl={loadedGame.cover_image_url ?? loadedGame.thumbnail_url}
                 size={COVER_SIZE}
               />
-              <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                {loadedGame.year_published === null ? null : (
-                  <Typography color="textSecondary">{loadedGame.year_published}</Typography>
-                )}
-                {[...formatGameDetails(loadedGame), ...formatBggDetails(loadedGame)].map(
-                  (detail) => (
-                    <Typography key={detail}>{detail}</Typography>
-                  ),
-                )}
-              </Stack>
+              <FactList facts={listGameFacts(loadedGame)} />
             </Stack>
             <GameListButtons game={loadedGame} />
             <BggInformation game={loadedGame} />
@@ -177,6 +196,7 @@ export function GameDetailsPage() {
                   to={getRecordGameMatchPath(gameId)}
                   variant="outlined"
                   color="secondary"
+                  sx={{ alignSelf: { md: 'start' } }}
                 >
                   Registrar partida
                 </Button>

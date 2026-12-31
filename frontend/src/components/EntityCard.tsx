@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardActionArea from '@mui/material/CardActionArea';
 import CardActions from '@mui/material/CardActions';
@@ -9,18 +10,28 @@ import { Link } from 'react-router';
 
 import { CoverImage } from './CoverImage';
 
-const CARD_IMAGE_SIZE = 72;
+const CARD_IMAGE_SIZE = 80;
+/** So a long title never goes under the button of the corner. */
+const CORNER_ACTION_SPACE = 5;
+const SEPARATOR_SPACE = 1.75;
 
 interface EntityCardProps {
   title: string;
   subtitle?: string | null;
+  /** Short facts, one after another. */
   details?: readonly string[];
-  /** Null shows a drawing. Without it, the card has no place for an image. */
+  /** Null draws a cover with the initials. Without it, the card has no cover. */
   imageUrl?: string | null;
+  /** Takes the place of the cover. */
+  illustration?: ReactNode;
   /** Page that opens when the card is pressed. */
   to?: string;
+  /** Icon button at the top. It works apart from the link. */
+  cornerAction?: ReactNode;
   /** Buttons under the content. They work apart from the link. */
   actions?: ReactNode;
+  /** More content under the details. */
+  children?: ReactNode;
 }
 
 /** Card for anything that appears in a list: games, groups, matches. */
@@ -29,28 +40,62 @@ export function EntityCard({
   subtitle,
   details = [],
   imageUrl,
+  illustration,
   to,
+  cornerAction,
   actions,
+  children,
 }: EntityCardProps) {
   const content = (
-    <CardContent sx={{ display: 'flex', gap: 2, minWidth: 0 }}>
-      {imageUrl === undefined ? null : <CoverImage imageUrl={imageUrl} size={CARD_IMAGE_SIZE} />}
-      <Stack sx={{ minWidth: 0 }}>
-        <Typography component="h2" variant="h6" sx={{ overflowWrap: 'anywhere' }}>
+    <CardContent sx={{ display: 'flex', gap: 2, minWidth: 0, width: '100%' }}>
+      {illustration}
+      {imageUrl === undefined ? null : (
+        <CoverImage name={title} imageUrl={imageUrl} size={CARD_IMAGE_SIZE} />
+      )}
+      <Stack spacing={0.25} sx={{ minWidth: 0, flexGrow: 1, justifyContent: 'center' }}>
+        <Typography
+          component="h2"
+          variant="h6"
+          sx={{ overflowWrap: 'break-word', paddingRight: cornerAction ? CORNER_ACTION_SPACE : 0 }}
+        >
           {title}
         </Typography>
-        {subtitle ? <Typography color="textSecondary">{subtitle}</Typography> : null}
-        {details.map((detail) => (
-          <Typography key={detail} variant="body2">
-            {detail}
+        {subtitle ? (
+          <Typography variant="body2" color="textSecondary">
+            {subtitle}
           </Typography>
-        ))}
+        ) : null}
+        {details.length > 0 ? (
+          <Box sx={{ overflow: 'hidden' }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', marginLeft: -SEPARATOR_SPACE }}>
+              {details.map((detail) => (
+                <Typography
+                  key={detail}
+                  variant="body2"
+                  color="textSecondary"
+                  sx={{
+                    position: 'relative',
+                    paddingLeft: SEPARATOR_SPACE,
+                    // At the start of a line it is outside the box, so it is not seen.
+                    '&::before': { content: '"·"', position: 'absolute', left: 5 },
+                  }}
+                >
+                  {detail}
+                </Typography>
+              ))}
+            </Box>
+          </Box>
+        ) : null}
+        {children}
       </Stack>
     </CardContent>
   );
 
   return (
-    <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <Card
+      variant="outlined"
+      sx={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column' }}
+    >
       {to === undefined ? (
         content
       ) : (
@@ -62,6 +107,9 @@ export function EntityCard({
           {content}
         </CardActionArea>
       )}
+      {cornerAction ? (
+        <Box sx={{ position: 'absolute', top: 4, right: 4 }}>{cornerAction}</Box>
+      ) : null}
       {actions ? <CardActions>{actions}</CardActions> : null}
     </Card>
   );
