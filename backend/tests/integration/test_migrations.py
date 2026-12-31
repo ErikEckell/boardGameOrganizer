@@ -18,4 +18,4 @@ def test_migrations_can_be_undone_and_applied_again(
     finally:
         command.upgrade(migration_config, "head")
 
-    assert {"games", "game_names"} <= set(inspect(database_engine).get_table_names())
+    assert {"games", "users", "login_sessions"} <= set(inspect(database_engine).get_table_names())

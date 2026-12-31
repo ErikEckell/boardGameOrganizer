@@ -1,0 +1,31 @@
+from typing import Annotated
+
+from fastapi import Cookie, Depends, Request
+from sqlalchemy.orm import Session
+
+from app.db.session import get_database_session
+from app.models.user import User
+from app.services.authentication import get_logged_in_user
+
+SESSION_COOKIE_NAME = "session"
+CLIENT_ADDRESS_HEADER = "x-real-ip"
+UNKNOWN_CLIENT_ADDRESS = "unknown"
+
+DatabaseSession = Annotated[Session, Depends(get_database_session)]
+SessionToken = Annotated[str | None, Cookie(alias=SESSION_COOKIE_NAME)]
+
+
+def get_client_address(request: Request) -> str:
+    """Vercel writes this header itself, so a client cannot fake it in production."""
+    forwarded_address = request.headers.get(CLIENT_ADDRESS_HEADER)
+    if forwarded_address:
+        return forwarded_address
+    return request.client.host if request.client else UNKNOWN_CLIENT_ADDRESS
+
+
+def get_current_user(database_session: DatabaseSession, session_token: SessionToken = None) -> User:
+    return get_logged_in_user(database_session, session_token)
+
+
+ClientAddress = Annotated[str, Depends(get_client_address)]
+LoggedInUser = Annotated[User, Depends(get_current_user)]
