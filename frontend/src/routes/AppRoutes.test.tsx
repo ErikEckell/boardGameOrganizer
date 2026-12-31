@@ -20,6 +20,20 @@ describe('AppRoutes', () => {
     expect(screen.getByRole('heading', { name: 'Mis juegos de mesa' })).toBeInTheDocument();
   });
 
+  it.each([
+    { linkName: 'Juegos', heading: 'Tus juegos' },
+    { linkName: 'Registrar partida', heading: 'Registrar partida' },
+    { linkName: 'Grupos', heading: 'Tus grupos' },
+    { linkName: 'Perfil', heading: 'Tu perfil' },
+    { linkName: 'Inicio', heading: 'Mis juegos de mesa' },
+  ])('opens $heading from the navigation', async ({ linkName, heading }) => {
+    renderRoute('/no-existe');
+
+    await userEvent.click(screen.getByRole('link', { name: linkName }));
+
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+  });
+
   it.each(['/no-existe', '/groups/3/otra', '/%20'])('explains that %s does not exist', (path) => {
     renderRoute(path);
 
