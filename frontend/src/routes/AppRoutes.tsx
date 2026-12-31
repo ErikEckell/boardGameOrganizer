@@ -2,30 +2,42 @@ import { Route, Routes } from 'react-router';
 
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { AppLayout } from '../layouts/AppLayout';
-import { AddGamePage } from '../pages/AddGamePage';
-import { EditGamePage } from '../pages/EditGamePage';
-import { EditMatchPage } from '../pages/EditMatchPage';
-import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
-import { GameConfirmationsPage } from '../pages/GameConfirmationsPage';
-import { GameDetailsPage } from '../pages/GameDetailsPage';
-import { GamesPage } from '../pages/GamesPage';
-import { GroupPage } from '../pages/GroupPage';
-import { GroupsPage } from '../pages/GroupsPage';
-import { GuestInvitationPage } from '../pages/GuestInvitationPage';
 import { HomePage } from '../pages/HomePage';
-import { JoinGroupPage } from '../pages/JoinGroupPage';
-import { LoginPage } from '../pages/LoginPage';
-import { MatchesPage } from '../pages/MatchesPage';
-import { MatchPage } from '../pages/MatchPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { ProfilePage } from '../pages/ProfilePage';
-import { RankingsPage } from '../pages/RankingsPage';
-import { RecordMatchPage } from '../pages/RecordMatchPage';
-import { RegisterPage } from '../pages/RegisterPage';
-import { ResetPasswordPage } from '../pages/ResetPasswordPage';
-import { StatisticsPage } from '../pages/StatisticsPage';
-import { SuggestionsPage } from '../pages/SuggestionsPage';
+import { lazyPage } from './lazyPage';
 import { SessionRoutes } from './SessionRoutes';
+
+/** Each page loads when someone opens it, so the app starts sooner on a phone. */
+const AddGamePage = lazyPage(() => import('../pages/AddGamePage'), 'AddGamePage');
+const EditGamePage = lazyPage(() => import('../pages/EditGamePage'), 'EditGamePage');
+const EditMatchPage = lazyPage(() => import('../pages/EditMatchPage'), 'EditMatchPage');
+const ForgotPasswordPage = lazyPage(
+  () => import('../pages/ForgotPasswordPage'),
+  'ForgotPasswordPage',
+);
+const GameConfirmationsPage = lazyPage(
+  () => import('../pages/GameConfirmationsPage'),
+  'GameConfirmationsPage',
+);
+const GameDetailsPage = lazyPage(() => import('../pages/GameDetailsPage'), 'GameDetailsPage');
+const GamesPage = lazyPage(() => import('../pages/GamesPage'), 'GamesPage');
+const GroupPage = lazyPage(() => import('../pages/GroupPage'), 'GroupPage');
+const GroupsPage = lazyPage(() => import('../pages/GroupsPage'), 'GroupsPage');
+const GuestInvitationPage = lazyPage(
+  () => import('../pages/GuestInvitationPage'),
+  'GuestInvitationPage',
+);
+const JoinGroupPage = lazyPage(() => import('../pages/JoinGroupPage'), 'JoinGroupPage');
+const LoginPage = lazyPage(() => import('../pages/LoginPage'), 'LoginPage');
+const MatchesPage = lazyPage(() => import('../pages/MatchesPage'), 'MatchesPage');
+const MatchPage = lazyPage(() => import('../pages/MatchPage'), 'MatchPage');
+const ProfilePage = lazyPage(() => import('../pages/ProfilePage'), 'ProfilePage');
+const RankingsPage = lazyPage(() => import('../pages/RankingsPage'), 'RankingsPage');
+const RecordMatchPage = lazyPage(() => import('../pages/RecordMatchPage'), 'RecordMatchPage');
+const RegisterPage = lazyPage(() => import('../pages/RegisterPage'), 'RegisterPage');
+const ResetPasswordPage = lazyPage(() => import('../pages/ResetPasswordPage'), 'ResetPasswordPage');
+const StatisticsPage = lazyPage(() => import('../pages/StatisticsPage'), 'StatisticsPage');
+const SuggestionsPage = lazyPage(() => import('../pages/SuggestionsPage'), 'SuggestionsPage');
 
 export function AppRoutes() {
   return (
