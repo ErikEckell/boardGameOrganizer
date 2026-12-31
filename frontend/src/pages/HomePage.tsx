@@ -50,7 +50,7 @@ export function HomePage() {
         variant="contained"
         sx={{ marginTop: 3 }}
       >
-        {user === null ? 'Crear cuenta' : 'Ver juegos de prueba'}
+        {user === null ? 'Crear cuenta' : 'Ver juegos'}
       </Button>
     </PageContainer>
   );

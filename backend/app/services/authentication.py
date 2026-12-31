@@ -107,12 +107,14 @@ def end_login_session(database_session: Session, session_token: str | None) -> N
         database_session.commit()
 
 
+def find_logged_in_user(database_session: Session, session_token: str | None) -> User | None:
+    if not session_token:
+        return None
+    return find_user_by_session(database_session, hash_token(session_token), get_current_time())
+
+
 def get_logged_in_user(database_session: Session, session_token: str | None) -> User:
-    user = (
-        find_user_by_session(database_session, hash_token(session_token), get_current_time())
-        if session_token
-        else None
-    )
+    user = find_logged_in_user(database_session, session_token)
     if user is None:
         raise NotLoggedInError
     return user

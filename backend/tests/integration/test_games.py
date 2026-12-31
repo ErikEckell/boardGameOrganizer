@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.enums import GameNameKind, MatchMode
 from app.models.game import Game, GameName
 from app.services.sample_games import SAMPLE_GAMES, add_missing_sample_games
+from tests.integration.helpers import list_game_names
 
 
 def add_game(database_session: Session, primary_name: str, *other_names: GameName) -> None:
@@ -14,14 +15,14 @@ def add_game(database_session: Session, primary_name: str, *other_names: GameNam
             names=[GameName(name=primary_name, kind=GameNameKind.PRIMARY), *other_names],
         )
     )
-    database_session.flush()
+    database_session.commit()
 
 
 def test_games_list_is_empty_without_games(api_client: TestClient) -> None:
     response = api_client.get("/api/games")
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.json() == []
+    assert response.json() == {"games": [], "has_more": False}
 
 
 def test_games_list_shows_unknown_values_as_null(
@@ -29,7 +30,7 @@ def test_games_list_shows_unknown_values_as_null(
 ) -> None:
     add_game(database_session, "Juego casero")
 
-    [game] = api_client.get("/api/games").json()
+    [game] = api_client.get("/api/games").json()["games"]
 
     assert game.pop("id") > 0
     assert game == {
@@ -40,6 +41,10 @@ def test_games_list_shows_unknown_values_as_null(
         "minimum_playing_minutes": None,
         "maximum_playing_minutes": None,
         "default_match_mode": "competitive",
+        "is_expansion": False,
+        "is_in_collection": False,
+        "is_favorite": False,
+        "is_in_wishlist": False,
     }
 
 
@@ -49,7 +54,7 @@ def test_games_are_sorted_ignoring_capital_letters(
     for name in ("Wingspan", "azul", "Scythe"):
         add_game(database_session, name)
 
-    names = [game["name"] for game in api_client.get("/api/games").json()]
+    names = list_game_names(api_client)
 
     assert names == ["azul", "Scythe", "Wingspan"]
 
@@ -64,7 +69,7 @@ def test_each_game_appears_once_even_with_several_names(
         GameName(name="Asul", kind=GameNameKind.MISSPELLING),
     )
 
-    names = [game["name"] for game in api_client.get("/api/games").json()]
+    names = list_game_names(api_client)
 
     assert names == ["Azul"]
 
@@ -75,7 +80,7 @@ def test_sample_games_are_added_only_once(
     assert add_missing_sample_games(database_session) == len(SAMPLE_GAMES)
     assert add_missing_sample_games(database_session) == 0
 
-    assert len(api_client.get("/api/games").json()) == len(SAMPLE_GAMES)
+    assert len(list_game_names(api_client)) == len(SAMPLE_GAMES)
 
 
 def test_sample_games_complete_a_partial_list(database_session: Session) -> None:

@@ -36,6 +36,8 @@ export const appTheme = createTheme({
         }),
       },
     },
+    // The label of a focused field uses this color, and pastel text is hard to read on white.
+    MuiTextField: { defaultProps: { color: 'secondary' } },
     MuiLink: { defaultProps: { color: 'secondary' } },
   },
 });

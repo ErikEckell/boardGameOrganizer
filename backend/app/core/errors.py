@@ -12,6 +12,10 @@ INVALID_FORM_MESSAGE = "Revisa los campos marcados."
 MESSAGES_BY_VALIDATION_TYPE = {
     "missing": REQUIRED_FIELD_MESSAGE,
     "string_too_long": "Es demasiado largo.",
+    "int_parsing": "Escribe un número entero.",
+    "int_from_float": "Escribe un número entero.",
+    "greater_than_equal": "El número es demasiado bajo.",
+    "less_than_equal": "El número es demasiado alto.",
 }
 CUSTOM_VALIDATION_TYPE = "value_error"
 EMAIL_FIELD = "email"

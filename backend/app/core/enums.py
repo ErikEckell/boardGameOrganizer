@@ -13,6 +13,14 @@ class GameNameKind(StrEnum):
     MISSPELLING = "misspelling"
 
 
+class GameList(StrEnum):
+    """The lists each person keeps. They point to games of the shared catalog."""
+
+    COLLECTION = "collection"
+    FAVORITES = "favorites"
+    WISHLIST = "wishlist"
+
+
 class EmailDelivery(StrEnum):
     DISABLED = "disabled"
     CONSOLE = "console"

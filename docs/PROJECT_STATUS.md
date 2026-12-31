@@ -32,6 +32,15 @@ Se actualiza en cada PR.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
 - Los correos están desactivados hasta configurar Gmail (`EMAIL_DELIVERY`).
 
+### Fase 2: juegos (en curso)
+
+- Un catálogo compartido: cada juego existe una vez y las listas apuntan a él.
+- El mismo nombre con otras mayúsculas, tildes, puntuación o espacios reutiliza el juego. Un nombre parecido ("Asul" y "Azul") pregunta si es el mismo y cómo se escribe. Con distinto número ("Poker" y "Poker 2") son juegos distintos.
+- El nombre mal escrito queda guardado sin mostrarse, para encontrar el juego también así.
+- Alta manual, edición por quien lo añadió y expansiones ligadas a su juego base.
+- Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
+- Buscador que admite tildes y errores al escribir.
+
 ## Pendiente de configurar
 
 | Qué | Estado | Variables |
@@ -81,7 +90,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 ## Pendiente de desarrollar
 
 - **Fase 0:** integración continua.
-- **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
+- **Fase 2:** búsqueda y portadas de BGG, cron de BGG y comando para unificar juegos repetidos.
 - **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
 - **Fase 4:** partidas, invitados e invitación por correo.
 - **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
