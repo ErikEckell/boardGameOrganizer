@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Each worker creates the simulated browser once, and files stay isolated from each other.
+    pool: 'vmThreads',
     setupFiles: './src/test/setup.ts',
   },
 });

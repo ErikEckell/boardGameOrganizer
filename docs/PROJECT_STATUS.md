@@ -19,13 +19,16 @@ Se actualiza en cada PR.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
 
-### Fase 1: usuarios (en curso)
+### Fase 1: usuarios
 
 - API de cuentas en `/api/auth`: registro con nombre de usuario, entrar, salir, ver y editar el perfil, y comprobar si un nombre está libre.
 - Contraseñas con Argon2 y sesión de 30 días en una cookie que JavaScript no puede leer.
 - Límite de intentos al entrar, al registrarse y al recuperar la contraseña.
 - Recuperación de contraseña con un enlace de un solo uso que dura 1 hora y cierra las demás sesiones.
 - Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
+- Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
+- Las secciones privadas piden entrar y luego vuelven a donde estabas. Inicio y Juegos se ven sin cuenta.
+- Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
 - Los correos están desactivados hasta configurar Gmail (`EMAIL_DELIVERY`).
 
 ## Pendiente de configurar
@@ -77,7 +80,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 ## Pendiente de desarrollar
 
 - **Fase 0:** integración continua.
-- **Fase 1:** pantallas de registro, entrada, perfil y recuperación de contraseña.
 - **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
 - **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
 - **Fase 4:** partidas, invitados e invitación por correo.
