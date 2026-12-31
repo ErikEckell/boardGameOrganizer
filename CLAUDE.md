@@ -38,7 +38,7 @@ Además:
 
 - Todo error corregido lleva un test que lo reproduce.
 - No se borra ni se debilita un test para que pase.
-- Los tests de integración del backend usan Postgres real, no SQLite.
+- Los tests de integración del backend usan Postgres real, en la rama `test` de Neon. Nunca la rama de producción ni la de desarrollo.
 
 ## Código
 
