@@ -11,13 +11,13 @@ from app.routers.dependencies import (
     LoggedInUser,
     OptionalBggClient,
 )
-from app.routers.games import GameId
+from app.routers.games import MAXIMUM_PAGE_NUMBER, GameId
 from app.schemas.bgg import (
     BggAddition,
     BggAvailability,
     BggConfirmations,
     BggLinkForm,
-    BggSearchItem,
+    BggSearchPage,
     NewBggGameForm,
     PendingLinksReport,
 )
@@ -43,8 +43,9 @@ def search_games(
     database_session: DatabaseSession,
     user: LoggedInUser,
     client: OptionalBggClient,
-) -> list[BggSearchItem]:
-    return bgg_link_service.search_bgg(database_session, user, client, search)
+    page_number: Annotated[int, Query(alias="page", ge=1, le=MAXIMUM_PAGE_NUMBER)] = 1,
+) -> BggSearchPage:
+    return bgg_link_service.search_bgg(database_session, user, client, search, page_number)
 
 
 @router.post("/games")

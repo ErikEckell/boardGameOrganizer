@@ -9,6 +9,7 @@ configure({ reactStrictMode: true, asyncUtilTimeout: ELEMENT_WAIT_MILLISECONDS }
 
 // jsdom has no layout, so it cannot scroll.
 window.scrollTo = vi.fn();
+Element.prototype.scrollIntoView = vi.fn();
 
 afterEach(() => {
   cleanup();

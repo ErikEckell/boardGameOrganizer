@@ -1,3 +1,4 @@
+import math
 from collections.abc import Sequence
 from datetime import timedelta
 
@@ -34,11 +35,7 @@ from app.crud.games import (
     list_game_rows_by_id,
     list_unlinked_game_ids,
 )
-from app.integrations.bgg.client import (
-    MAXIMUM_GAMES_PER_REQUEST,
-    BggClient,
-    BggUnavailableError,
-)
+from app.integrations.bgg.client import BggClient, BggUnavailableError
 from app.integrations.bgg.parser import BggGame, BggSearchResult
 from app.models.bgg_link import BggCandidate, HandWrittenDetails
 from app.models.game import Game, GameName
@@ -50,6 +47,7 @@ from app.schemas.bgg import (
     BggLinkedGame,
     BggQuestion,
     BggSearchItem,
+    BggSearchPage,
     NewBggGameForm,
 )
 from app.schemas.game import GameDetails
@@ -61,8 +59,8 @@ from app.services.game_names import find_similar_game_ids
 from app.services.games import get_existing_game, get_game_details, list_summaries_by_id
 from app.services.rate_limits import ensure_attempt_is_allowed, record_attempt
 
-# BGG gives the covers of this many games in a single request.
-MAXIMUM_SEARCH_RESULTS = MAXIMUM_GAMES_PER_REQUEST
+# Fills whole rows of two or four cards. BGG gives the covers of up to 20 games per request.
+BGG_GAMES_PER_PAGE = 8
 BGG_UNAVAILABLE_MESSAGE = (
     "Por ahora no podemos consultar BoardGameGeek. Puedes añadir el juego a mano."
 )
@@ -106,9 +104,12 @@ def find_thumbnail_urls(client: BggClient, bgg_ids: Sequence[int]) -> dict[int, 
 
 
 def search_bgg(
-    database_session: Session, user: User, client: BggClient | None, name: str
-) -> list[BggSearchItem]:
-    """Games with exactly that name come first, because BGG answers in alphabetical order."""
+    database_session: Session, user: User, client: BggClient | None, name: str, page_number: int
+) -> BggSearchPage:
+    """Games with exactly that name come first, because BGG answers in alphabetical order.
+
+    BGG has no pages, so each one searches again. It only asks for the covers of that page.
+    """
     available_client = ask_bgg_for(database_session, user, client)
     try:
         results = available_client.search(name)
@@ -124,11 +125,14 @@ def search_bgg(
             len(result_name),
         )
 
-    best_results = sorted(results, key=get_relevance)[:MAXIMUM_SEARCH_RESULTS]
-    bgg_ids = [result.bgg_id for result in best_results]
+    first_position = (page_number - 1) * BGG_GAMES_PER_PAGE
+    page_results = sorted(results, key=get_relevance)[
+        first_position : first_position + BGG_GAMES_PER_PAGE
+    ]
+    bgg_ids = [result.bgg_id for result in page_results]
     thumbnail_urls = find_thumbnail_urls(available_client, bgg_ids)
     known_games = map_game_ids_by_bgg_id(database_session, bgg_ids)
-    return [
+    games = [
         BggSearchItem(
             bgg_id=result.bgg_id,
             name=result.name,
@@ -137,8 +141,9 @@ def search_bgg(
             thumbnail_url=thumbnail_urls.get(result.bgg_id),
             game_id=known_games.get(result.bgg_id),
         )
-        for result in best_results
+        for result in page_results
     ]
+    return BggSearchPage(games=games, page_count=math.ceil(len(results) / BGG_GAMES_PER_PAGE))
 
 
 def fetch_bgg_game(client: BggClient, bgg_id: int) -> BggGame:

@@ -8,10 +8,10 @@ import type { GameDetails, GameList, GameSummary } from '../games/gameTypes';
 import { SimilarGamesList } from '../games/SimilarGamesList';
 import { BggResults } from './BggResults';
 import type { BggSearchItem, NewBggGameForm } from './bggTypes';
-import { useAddBggGame, type useBggSearch } from './useBgg';
+import { useAddBggGame, type BggSearch } from './useBgg';
 
 interface BggGameAdderProps {
-  searchQuery: ReturnType<typeof useBggSearch>;
+  search: BggSearch;
   searchedName: string;
   gameList: GameList;
   shownGameIds: readonly number[];
@@ -27,7 +27,7 @@ type Decision = Pick<NewBggGameForm, 'same_game_id' | 'is_different_confirmed'>;
 
 /** Adds a game of BoardGameGeek. If it could already be in the catalog, it asks first. */
 export function BggGameAdder({
-  searchQuery,
+  search,
   searchedName,
   gameList,
   shownGameIds,
@@ -64,7 +64,7 @@ export function BggGameAdder({
     <Stack spacing={2}>
       {similarGames ? null : errorAlert}
       <BggResults
-        searchQuery={searchQuery}
+        search={search}
         searchedName={searchedName}
         chooseLabel="Añadir"
         shownGameIds={shownGameIds}

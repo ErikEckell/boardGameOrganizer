@@ -885,6 +885,13 @@ export interface components {
             /** Game Id */
             game_id: number | null;
         };
+        /** BggSearchPage */
+        BggSearchPage: {
+            /** Games */
+            games: components["schemas"]["BggSearchItem"][];
+            /** Page Count */
+            page_count: number;
+        };
         /** Companion */
         Companion: {
             /** Name */
@@ -2042,6 +2049,7 @@ export interface operations {
         parameters: {
             query: {
                 search: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -2057,7 +2065,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BggSearchItem"][];
+                    "application/json": components["schemas"]["BggSearchPage"];
                 };
             };
             /** @description Validation Error */
