@@ -1,7 +1,7 @@
 from fastapi import APIRouter, FastAPI
 
 from app.core.errors import register_error_handlers
-from app.routers import authentication, games, health
+from app.routers import authentication, game_lists, games, health
 
 API_PREFIX = "/api"
 
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     api_router.include_router(health.router)
     api_router.include_router(authentication.router)
     api_router.include_router(games.router)
+    api_router.include_router(game_lists.router)
     application.include_router(api_router)
     register_error_handlers(application)
     return application

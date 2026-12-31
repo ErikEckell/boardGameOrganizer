@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -14,7 +15,16 @@ from app.services.rate_limits import RATE_LIMITS
 from tests.conftest import ClientFactory
 from tests.integration.helpers import VALID_PASSWORD, log_in, register
 
-MAXIMUM_LOGIN_ATTEMPTS = RATE_LIMITS[RateLimitedAction.LOGIN].maximum_attempts
+MAXIMUM_LOGIN_ATTEMPTS = 2
+
+
+@pytest.fixture
+def low_login_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The same rule with fewer attempts, so the test does not repeat the login ten times."""
+    login_limit = replace(
+        RATE_LIMITS[RateLimitedAction.LOGIN], maximum_attempts=MAXIMUM_LOGIN_ATTEMPTS
+    )
+    monkeypatch.setitem(RATE_LIMITS, RateLimitedAction.LOGIN, login_limit)
 
 
 def test_registration_creates_the_account_and_logs_in(api_client: TestClient) -> None:
@@ -133,6 +143,7 @@ def test_wrong_password_and_unknown_email_look_the_same(create_client: ClientFac
     assert wrong_password.json() == unknown_email.json()
 
 
+@pytest.mark.usefixtures("low_login_limit")
 def test_login_is_blocked_after_too_many_failures(
     api_client: TestClient, database_session: Session
 ) -> None:
@@ -149,6 +160,7 @@ def test_login_is_blocked_after_too_many_failures(
     assert log_in(api_client, "erik@example.com").status_code == status.HTTP_200_OK
 
 
+@pytest.mark.usefixtures("low_login_limit")
 def test_changing_address_does_not_avoid_the_limit_of_an_account(api_client: TestClient) -> None:
     register(api_client)
     for attempt in range(MAXIMUM_LOGIN_ATTEMPTS):

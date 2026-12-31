@@ -8,7 +8,7 @@ from app.core.enums import EmailDelivery
 from app.db.session import get_database_session
 from app.integrations.email.senders import EmailSender, build_email_sender
 from app.models.user import User
-from app.services.authentication import get_logged_in_user
+from app.services.authentication import find_logged_in_user, get_logged_in_user
 
 SESSION_COOKIE_NAME = "session"
 CLIENT_ADDRESS_HEADER = "x-real-ip"
@@ -31,6 +31,12 @@ def get_current_user(database_session: DatabaseSession, session_token: SessionTo
     return get_logged_in_user(database_session, session_token)
 
 
+def find_current_user(
+    database_session: DatabaseSession, session_token: SessionToken = None
+) -> User | None:
+    return find_logged_in_user(database_session, session_token)
+
+
 def get_email_sender(settings: AppSettings) -> EmailSender:
     return build_email_sender(settings)
 
@@ -44,5 +50,6 @@ def get_optional_email_sender(settings: AppSettings) -> EmailSender | None:
 
 ClientAddress = Annotated[str, Depends(get_client_address)]
 LoggedInUser = Annotated[User, Depends(get_current_user)]
+OptionalUser = Annotated[User | None, Depends(find_current_user)]
 EmailSenderInUse = Annotated[EmailSender, Depends(get_email_sender)]
 OptionalEmailSender = Annotated[EmailSender | None, Depends(get_optional_email_sender)]
