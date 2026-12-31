@@ -24,7 +24,8 @@ RATE_LIMITS = {
     RateLimitedAction.LOGIN: RateLimit(10, timedelta(minutes=15)),
     RateLimitedAction.REGISTRATION: RateLimit(10, timedelta(hours=1)),
     RateLimitedAction.PASSWORD_RESET_REQUEST: RateLimit(3, timedelta(hours=1)),
-    RateLimitedAction.BGG_REQUEST: RateLimit(60, timedelta(hours=1)),
+    # The app searches while the person writes, so one game can take several requests.
+    RateLimitedAction.BGG_REQUEST: RateLimit(300, timedelta(hours=1)),
     RateLimitedAction.EMAIL_INVITATION: RateLimit(20, timedelta(days=1)),
 }
 

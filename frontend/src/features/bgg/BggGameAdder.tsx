@@ -8,11 +8,13 @@ import type { GameDetails, GameList, GameSummary } from '../games/gameTypes';
 import { SimilarGamesList } from '../games/SimilarGamesList';
 import { BggResults } from './BggResults';
 import type { BggSearchItem, NewBggGameForm } from './bggTypes';
-import { useAddBggGame } from './useBgg';
+import { useAddBggGame, type BggSearch } from './useBgg';
 
 interface BggGameAdderProps {
+  search: BggSearch;
   searchedName: string;
   gameList: GameList;
+  shownGameIds: readonly number[];
   onAdded: (game: GameDetails) => void;
 }
 
@@ -24,7 +26,13 @@ interface SimilarGames {
 type Decision = Pick<NewBggGameForm, 'same_game_id' | 'is_different_confirmed'>;
 
 /** Adds a game of BoardGameGeek. If it could already be in the catalog, it asks first. */
-export function BggGameAdder({ searchedName, gameList, onAdded }: BggGameAdderProps) {
+export function BggGameAdder({
+  search,
+  searchedName,
+  gameList,
+  shownGameIds,
+  onAdded,
+}: BggGameAdderProps) {
   const addGame = useAddBggGame();
   const [similarGames, setSimilarGames] = useState<SimilarGames | null>(null);
   const errorAlert = addGame.isError ? (
@@ -56,8 +64,10 @@ export function BggGameAdder({ searchedName, gameList, onAdded }: BggGameAdderPr
     <Stack spacing={2}>
       {similarGames ? null : errorAlert}
       <BggResults
+        search={search}
         searchedName={searchedName}
         chooseLabel="Añadir"
+        shownGameIds={shownGameIds}
         isSaving={addGame.isPending}
         onChoose={(item) => {
           saveGame(item);

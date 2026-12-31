@@ -48,6 +48,7 @@ Se actualiza en cada PR.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
 - Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
+- Añadir un juego busca solo en BGG mientras se escribe, desde 2 letras y tras una pausa de 0,6 segundos. Los resultados salen en páginas de 8, en 2 columnas en el móvil y 4 desde tablet, sin repetir los que ya están en el catálogo. Debajo se ofrece siempre añadirlo a mano, por si no está. Cada persona puede hacer 300 consultas por hora.
 - Logo oficial "Powered by BGG", con su versión para el modo oscuro (`PoweredByBgg`), donde aparecen sus datos.
 - Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
 - Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico, usa el año si el nombre se repite y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.

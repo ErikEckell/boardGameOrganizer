@@ -8,13 +8,14 @@ import { useNavigate } from 'react-router';
 import { getErrorMessage } from '../api/httpClient';
 import { EntityCard } from '../components/EntityCard';
 import { OptionToggle } from '../components/OptionToggle';
+import { PagedContent } from '../components/PagedContent';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
-import { ResponsiveGrid } from '../components/ResponsiveGrid';
+import { COVER_CARD_COLUMN_SPANS, ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SearchField } from '../components/SearchField';
 import { BggGameAdder } from '../features/bgg/BggGameAdder';
-import { useIsBggAvailable } from '../features/bgg/useBgg';
+import { useBggSearch, useIsBggAvailable } from '../features/bgg/useBgg';
 import { formatGameDetails } from '../features/games/formatGameDetails';
 import { getGamePath } from '../features/games/gameLinks';
 import type { GameSummary } from '../features/games/gameTypes';
@@ -22,6 +23,14 @@ import { NewGameEditor } from '../features/games/NewGameEditor';
 import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGames } from '../features/games/useGames';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
+import { usePageNumber } from '../hooks/usePageNumber';
+
+/** Longer than in other searches, because each one also asks BoardGameGeek. */
+const TYPING_PAUSE_MILLISECONDS = 600;
+/** There are games with names this short, such as Go. */
+const MINIMUM_BGG_SEARCH_LENGTH = 2;
+/** As many as in each page of BoardGameGeek. */
+const GAMES_PER_PAGE = 8;
 
 const TARGET_LISTS = [
   { value: 'collection', label: 'Lo tengo' },
@@ -42,15 +51,53 @@ export function AddGamePage() {
   const [targetList, setTargetList] = useState<TargetList>('collection');
   const [searchText, setSearchText] = useState('');
   const [isAddingByHand, setIsAddingByHand] = useState(false);
-  const [bggSearch, setBggSearch] = useState<string | null>(null);
-  const isBggAvailable = useIsBggAvailable();
-  const search = useDebouncedValue(searchText.trim());
+  const search = useDebouncedValue(searchText.trim(), TYPING_PAUSE_MILLISECONDS);
   const gamesQuery = useGames({ search }, search !== '');
+  const isBggAvailable = useIsBggAvailable();
+  const isSearchedInBgg = isBggAvailable === true && search.length >= MINIMUM_BGG_SEARCH_LENGTH;
+  const bggSearch = useBggSearch(search, isSearchedInBgg);
+  const [catalogPage, openCatalogPage] = usePageNumber(search);
   const changeGameList = useChangeGameList();
-  const isBggOffered = isBggAvailable && bggSearch !== search;
+  // Adding it by hand is offered last, once the person can see what was found.
+  const isSearchFinished = isBggAvailable !== undefined && !bggSearch.query.isLoading;
 
   function openGame({ id }: { id: number }) {
     void navigate(getGamePath(id), { replace: true });
+  }
+
+  function renderGame(game: GameSummary) {
+    const isAlreadySaved =
+      game.is_in_collection || (targetList === 'wishlist' && game.is_in_wishlist);
+    return (
+      <EntityCard
+        key={game.id}
+        title={game.name}
+        subtitle={game.year_published === null ? null : String(game.year_published)}
+        details={formatGameDetails(game)}
+        imageUrl={game.thumbnail_url}
+        coverPosition="top"
+        to={getGamePath(game.id)}
+        actions={
+          <Button
+            color="secondary"
+            disabled={isAlreadySaved || changeGameList.isPending}
+            aria-label={`Añadir ${game.name}`}
+            onClick={() => {
+              changeGameList.mutate(
+                { gameId: game.id, gameList: targetList, isIncluded: true },
+                {
+                  onSuccess: () => {
+                    openGame(game);
+                  },
+                },
+              );
+            }}
+          >
+            {isAlreadySaved ? getSavedLabel(game) : 'Añadir'}
+          </Button>
+        }
+      />
+    );
   }
 
   return (
@@ -82,78 +129,61 @@ export function AddGamePage() {
           loadingLabel="Buscando"
           errorMessage="No pudimos buscar. Revisa tu conexión y vuelve a intentarlo."
         >
-          {(games) => (
-            <Stack spacing={3}>
-              <ResponsiveGrid>
-                {games.map((game) => {
-                  const savedLabel = getSavedLabel(game);
-                  const isAlreadySaved =
-                    game.is_in_collection || (targetList === 'wishlist' && game.is_in_wishlist);
-                  return (
-                    <EntityCard
-                      key={game.id}
-                      title={game.name}
-                      subtitle={game.year_published === null ? null : String(game.year_published)}
-                      details={formatGameDetails(game)}
-                      imageUrl={game.thumbnail_url}
-                      to={getGamePath(game.id)}
-                      actions={
-                        <Button
-                          color="secondary"
-                          disabled={isAlreadySaved || changeGameList.isPending}
-                          aria-label={`Añadir ${game.name}`}
-                          onClick={() => {
-                            changeGameList.mutate(
-                              { gameId: game.id, gameList: targetList, isIncluded: true },
-                              {
-                                onSuccess: () => {
-                                  openGame(game);
-                                },
-                              },
-                            );
-                          }}
-                        >
-                          {isAlreadySaved ? savedLabel : 'Añadir'}
-                        </Button>
-                      }
-                    />
-                  );
-                })}
-              </ResponsiveGrid>
-              {isBggAvailable && bggSearch === search ? (
-                <PageSection title="En BoardGameGeek">
-                  <BggGameAdder searchedName={search} gameList={targetList} onAdded={openGame} />
-                </PageSection>
-              ) : null}
-              <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
-                <Typography color="textSecondary">
-                  {games.length === 0 && bggSearch !== search
-                    ? `No encontramos “${search}”.`
-                    : '¿No es ninguno de estos?'}
-                </Typography>
-                {isBggOffered ? (
-                  <Button
-                    variant={games.length === 0 ? 'contained' : 'outlined'}
-                    color={games.length === 0 ? 'primary' : 'secondary'}
-                    onClick={() => {
-                      setBggSearch(search);
-                    }}
+          {(games) => {
+            const hasResults = games.length > 0 || (bggSearch.query.data?.page_count ?? 0) > 0;
+            return (
+              <Stack spacing={3}>
+                {games.length > 0 ? (
+                  <PagedContent
+                    label="Páginas de Meeplario"
+                    page={catalogPage}
+                    pageCount={Math.ceil(games.length / GAMES_PER_PAGE)}
+                    onPageChange={openCatalogPage}
                   >
-                    Buscar en BoardGameGeek
-                  </Button>
+                    <ResponsiveGrid columnSpans={COVER_CARD_COLUMN_SPANS}>
+                      {games
+                        .slice((catalogPage - 1) * GAMES_PER_PAGE, catalogPage * GAMES_PER_PAGE)
+                        .map(renderGame)}
+                    </ResponsiveGrid>
+                  </PagedContent>
                 ) : null}
-                <Button
-                  variant={games.length === 0 && !isBggOffered ? 'contained' : 'outlined'}
-                  color={games.length === 0 && !isBggOffered ? 'primary' : 'secondary'}
-                  onClick={() => {
-                    setIsAddingByHand(true);
-                  }}
-                >
-                  Añadirlo a mano
-                </Button>
+                {isSearchedInBgg ? (
+                  <PageSection title="En BoardGameGeek">
+                    <BggGameAdder
+                      search={bggSearch}
+                      searchedName={search}
+                      gameList={targetList}
+                      shownGameIds={games.map(({ id }) => id)}
+                      onAdded={openGame}
+                    />
+                  </PageSection>
+                ) : null}
+                {isBggAvailable === true && !isSearchedInBgg ? (
+                  <Typography color="textSecondary" sx={{ textAlign: 'center' }}>
+                    Escribe al menos {MINIMUM_BGG_SEARCH_LENGTH} letras.
+                  </Typography>
+                ) : null}
+                {isSearchFinished ? (
+                  <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
+                    <Typography color="textSecondary">
+                      {isBggAvailable || games.length > 0
+                        ? '¿No encuentras lo que buscas?'
+                        : `No encontramos “${search}”.`}
+                    </Typography>
+                    <Button
+                      variant={hasResults ? 'outlined' : 'contained'}
+                      color={hasResults ? 'secondary' : 'primary'}
+                      onClick={() => {
+                        setIsAddingByHand(true);
+                      }}
+                    >
+                      Añadirlo a mano
+                    </Button>
+                  </Stack>
+                ) : null}
               </Stack>
-            </Stack>
-          )}
+            );
+          }}
         </QueryStateBoundary>
       ) : null}
     </PageContainer>

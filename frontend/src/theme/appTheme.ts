@@ -61,6 +61,8 @@ export const appTheme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           backgroundColor: theme.vars.palette.background.paper,
+          // The gray of MUI is hard to read under the mouse.
+          color: theme.vars.palette.text.secondary,
           // The chosen option looks like the main button, so it is seen at a glance.
           '&.Mui-selected, &.Mui-selected:hover': {
             backgroundColor: theme.vars.palette.primary.main,

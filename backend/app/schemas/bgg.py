@@ -25,6 +25,11 @@ class BggSearchItem(BaseModel):
     """The game of the catalog, if someone already added it."""
 
 
+class BggSearchPage(BaseModel):
+    games: list[BggSearchItem]
+    page_count: int
+
+
 class NewBggGameForm(BaseModel):
     bgg_id: BggId
     searched_name: GameNameText
