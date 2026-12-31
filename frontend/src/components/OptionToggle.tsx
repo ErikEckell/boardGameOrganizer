@@ -1,6 +1,9 @@
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
+/** On wide screens the options stay together. */
+const MAXIMUM_WIDTH_PIXELS = 640;
+
 interface OptionToggleProps<Value extends string> {
   label: string;
   options: readonly { value: Value; label: string }[];
@@ -22,6 +25,7 @@ export function OptionToggle<Value extends string>({
       color="secondary"
       aria-label={label}
       value={value}
+      sx={{ maxWidth: MAXIMUM_WIDTH_PIXELS }}
       onChange={(_event, selectedValue: Value | null) => {
         // Pressing the active option again gives null.
         if (selectedValue !== null) {

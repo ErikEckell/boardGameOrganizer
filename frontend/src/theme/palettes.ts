@@ -11,7 +11,7 @@ const WHITE = '#FFFFFF';
 export const lightPalette = {
   primary: { main: PASTEL_PINK, dark: STRONG_PASTEL_PINK, contrastText: DARK_PLUM },
   secondary: { main: DEEP_PINK, contrastText: WHITE },
-  background: { default: WHITE, paper: '#FFF7F9' },
+  background: { default: '#FFF6F8', paper: WHITE },
   text: { primary: '#2E1F25', secondary: '#6B545C' },
 } satisfies PaletteOptions;
 
