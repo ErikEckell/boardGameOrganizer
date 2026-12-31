@@ -3,7 +3,7 @@ from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import build_engine
-from app.models import game  # noqa: F401  (registers its tables)
+from app.models import authentication, game, user  # noqa: F401  (registers their tables)
 
 # Tests pass their own database here, so they never migrate the one the app uses.
 DATABASE_URL_ATTRIBUTE = "database_url"
