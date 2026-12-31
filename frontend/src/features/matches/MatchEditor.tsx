@@ -80,7 +80,7 @@ function ExpansionPicker({
   }
   return (
     <Stack spacing={1}>
-      <Typography component="h3" variant="subtitle1">
+      <Typography component="h2" variant="subtitle1">
         ¿Usaron expansiones?
       </Typography>
       <ChipSelector
