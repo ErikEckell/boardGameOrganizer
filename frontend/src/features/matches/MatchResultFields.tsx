@@ -44,7 +44,7 @@ function SideResultCard({ sideName, result, onChange, children }: SideResultCard
     <Card variant="outlined">
       <CardContent component={Stack} spacing={2}>
         {children ?? (
-          <Typography component="h3" variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
+          <Typography component="h2" variant="subtitle1" sx={{ overflowWrap: 'anywhere' }}>
             {sideName}
           </Typography>
         )}

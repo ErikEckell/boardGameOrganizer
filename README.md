@@ -1,6 +1,14 @@
 # Meeplario
 
-App web para organizar juegos de mesa: tu lista de juegos, tus partidas, reseñas y grupos con quienes los compartes.
+App web para organizar juegos de mesa, pensada primero para el móvil. Se puede instalar en la pantalla de inicio.
+
+**En línea:** https://board-game-organizer.vercel.app
+
+- **Tu colección:** los juegos que tienes, tus favoritos y tu lista de deseos.
+- **Tus grupos:** los juegos de todos en una sola lista, sin repetidos.
+- **¿Qué jugamos hoy?:** un juego según cuántos son y cuánto tiempo tienen.
+- **Tus partidas:** competitivas, cooperativas o por equipos, también con personas sin cuenta.
+- **Reseñas, rankings, estadísticas y logros.**
 
 - **Frontend:** React, TypeScript y MUI
 - **Backend:** FastAPI y Postgres (Neon)
@@ -53,6 +61,35 @@ npm test
 ```
 
 Si cambia la API, `npm run generate:api` actualiza sus tipos en `src/api/schema.ts`.
+
+## Flujos completos en el navegador
+
+Recorren la app en móvil y en escritorio, y revisan su accesibilidad. Usan un esquema vacío de la base de tests, así que hay que cerrar antes el backend local (puerto 8000).
+
+```bash
+cd e2e
+npm install
+npm test
+```
+
+En Windows usan Edge. En otros sistemas hace falta `npx playwright install chromium`.
+
+## Carpetas
+
+| Carpeta | Contenido |
+|---|---|
+| `backend/app` | API: `routers` → `services` → `crud` → `models` |
+| `backend/migrations` | Cambios de la base de datos |
+| `frontend/src/components` | Componentes generales |
+| `frontend/src/features` | Lo propio de cada función: juegos, grupos, partidas… |
+| `frontend/src/pages` | Una por pantalla |
+| `e2e` | Flujos completos en el navegador |
+
+## Publicar
+
+1. PR de la rama a `develop`, con las comprobaciones en verde. Vercel genera una preview.
+2. Migraciones pendientes en la base de datos de producción.
+3. PR de `develop` a `main`, que publica la app.
 
 ## Estado
 

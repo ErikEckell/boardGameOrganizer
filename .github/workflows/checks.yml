@@ -33,6 +33,12 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: Check the browser tests without running them
+        working-directory: e2e
+        run: |
+          npm ci
+          npm run typecheck
+          ../frontend/node_modules/.bin/prettier --check tests "*.{ts,json}"
 
   backend:
     runs-on: ubuntu-latest
@@ -92,3 +98,17 @@ jobs:
         if: steps.database.outputs.is_configured
       - run: uv run pytest -n 12 tests/integration
         if: steps.database.outputs.is_configured
+      - uses: actions/setup-node@v7
+        if: steps.database.outputs.is_configured
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - name: Run the browser tests
+        if: steps.database.outputs.is_configured
+        working-directory: e2e
+        run: |
+          npm ci --prefix ../frontend
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test

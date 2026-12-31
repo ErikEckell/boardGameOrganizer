@@ -1,15 +1,11 @@
-import io
 import os
 from collections.abc import Callable, Iterator
-from pathlib import Path
 
-import psycopg
 import pytest
-from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, inspect, text
+from sqlalchemy import Connection, Engine
 from sqlalchemy.orm import Session
 
 from app.core.clock import get_current_time
@@ -26,12 +22,9 @@ from app.routers.dependencies import (
 from app.services.authentication import LOGIN_SESSION_DURATION
 from main import create_app
 from tests.database_settings import DatabaseTestSettings, build_isolated_database_url
+from tests.isolated_schema import BACKEND_FOLDER, create_isolated_schema
 
-BACKEND_FOLDER = Path(__file__).parent.parent
 TEST_SERVER_URL = "https://testserver"
-
-EXTENSIONS = ("unaccent", "pg_trgm", "fuzzystrmatch")
-EXTENSIONS_LOCK = 1
 
 ClientFactory = Callable[[], TestClient]
 
@@ -59,13 +52,6 @@ class RecordingEmailSender:
         self.emails.append(email)
 
 
-def write_migrations_as_sql() -> str:
-    migration_script = io.StringIO()
-    script_config = Config(BACKEND_FOLDER / "alembic.ini", output_buffer=migration_script)
-    command.upgrade(script_config, "head", sql=True)
-    return migration_script.getvalue()
-
-
 @pytest.fixture(scope="session")
 def database_url() -> str:
     """Each parallel worker uses a schema of its own."""
@@ -83,37 +69,9 @@ def migration_config(database_url: str) -> Config:
 
 @pytest.fixture(scope="session")
 def database_connection(database_url: str) -> Iterator[Connection]:
-    """Creates the schema with every table, and deletes it at the end.
-
-    The database is far away, so all tests share one connection and the migrations travel
-    together. test_migrations.py applies them one by one, as in production.
-    """
-    with build_engine(database_url).connect() as connection:
-        schema_name = connection.scalar(
-            text("SELECT split_part(current_setting('search_path'), ',', 1)")
-        )
-        # Workers also see the public schema, so a table there would be shared by all of them.
-        public_tables = inspect(connection).get_table_names(schema="public")
-        assert public_tables == [], "Empty the public schema first"
-        # Two workers creating the same extension at once would fail, so they take turns.
-        create_extensions = "".join(
-            f"CREATE EXTENSION IF NOT EXISTS {extension} WITH SCHEMA public;"
-            for extension in EXTENSIONS
-        )
-        connection.commit()
-        driver_connection = connection.connection.driver_connection
-        assert isinstance(driver_connection, psycopg.Connection)
-        driver_connection.execute(
-            f"SELECT pg_advisory_xact_lock({EXTENSIONS_LOCK}); {create_extensions} COMMIT;"
-            f'DROP SCHEMA IF EXISTS "{schema_name}" CASCADE; CREATE SCHEMA "{schema_name}";'
-            "COMMIT;".encode()
-        )
-        driver_connection.execute(write_migrations_as_sql().encode())
-        driver_connection.commit()
+    """All tests share one connection, because the database is far away."""
+    with create_isolated_schema(database_url) as connection:
         yield connection
-        connection.rollback()
-        connection.execute(text(f'DROP SCHEMA "{schema_name}" CASCADE'))
-        connection.commit()
 
 
 @pytest.fixture(scope="session")
