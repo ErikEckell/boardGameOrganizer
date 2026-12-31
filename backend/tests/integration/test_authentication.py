@@ -71,6 +71,13 @@ def test_registration_explains_each_invalid_field(
     assert list(response.json()["field_errors"]) == [field]
 
 
+@pytest.mark.parametrize("email", ["", "sin-arroba"])
+def test_invalid_email_is_explained_with_an_example(api_client: TestClient, email: str) -> None:
+    response = register(api_client, email=email)
+
+    assert "nombre@ejemplo.com" in response.json()["field_errors"]["email"]
+
+
 def test_errors_never_repeat_the_password(api_client: TestClient) -> None:
     response = register(api_client, email="sin-arroba", password="secreta")
 
