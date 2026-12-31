@@ -2,11 +2,17 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+/** What this needs from any query, whether it loads one answer or several pages. */
+interface LoadableQuery<Data> {
+  data: Data | undefined;
+  isError: boolean;
+  refetch: () => Promise<unknown>;
+}
+
 interface QueryStateBoundaryProps<Data> {
-  query: UseQueryResult<Data>;
+  query: LoadableQuery<Data>;
   loadingLabel: string;
   errorMessage: string;
   children: (data: Data) => ReactNode;

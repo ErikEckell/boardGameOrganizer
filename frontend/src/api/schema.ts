@@ -148,11 +148,85 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Games */
-        get: operations["list_games_api_games_get"];
+        /** Read Games */
+        get: operations["read_games_api_games_get"];
+        put?: never;
+        /**
+         * Create Game
+         * @description Answers 200 instead of 201 when the game already existed.
+         */
+        post: operations["create_game_api_games_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/name-matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Name Matches */
+        get: operations["read_name_matches_api_games_name_matches_get"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Game */
+        get: operations["read_game_api_games__game_id__get"];
+        /** Edit Game */
+        put: operations["edit_game_api_games__game_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Confirmed Name */
+        post: operations["add_confirmed_name_api_games__game_id__names_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/games/{game_id}/lists/{game_list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put In List */
+        put: operations["put_in_list_api_games__game_id__lists__game_list__put"];
+        post?: never;
+        /** Delete From List */
+        delete: operations["delete_from_list_api_games__game_id__lists__game_list__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -162,6 +236,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ConfirmedNameForm */
+        ConfirmedNameForm: {
+            /** Name */
+            name: string;
+            /** Is Correct Name */
+            is_correct_name: boolean;
+        };
         /**
          * CurrentUser
          * @description The only response with an email. It is only sent to its owner.
@@ -182,6 +263,75 @@ export interface components {
              */
             email: string;
         };
+        /** GameDetails */
+        GameDetails: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Year Published */
+            year_published: number | null;
+            /** Minimum Players */
+            minimum_players: number | null;
+            /** Maximum Players */
+            maximum_players: number | null;
+            /** Minimum Playing Minutes */
+            minimum_playing_minutes: number | null;
+            /** Maximum Playing Minutes */
+            maximum_playing_minutes: number | null;
+            default_match_mode: components["schemas"]["MatchMode"];
+            /** Is Expansion */
+            is_expansion: boolean;
+            /** Is In Collection */
+            is_in_collection: boolean;
+            /** Is Favorite */
+            is_favorite: boolean;
+            /** Is In Wishlist */
+            is_in_wishlist: boolean;
+            /** Base Games */
+            base_games: components["schemas"]["GameSummary"][];
+            /** Expansions */
+            expansions: components["schemas"]["GameSummary"][];
+            /** Can Edit */
+            can_edit: boolean;
+        };
+        /** GameForm */
+        GameForm: {
+            /** Name */
+            name: string;
+            /** Year Published */
+            year_published?: number | null;
+            /** Minimum Players */
+            minimum_players?: number | null;
+            /** Maximum Players */
+            maximum_players?: number | null;
+            /** Minimum Playing Minutes */
+            minimum_playing_minutes?: number | null;
+            /** Maximum Playing Minutes */
+            maximum_playing_minutes?: number | null;
+            default_match_mode: components["schemas"]["MatchMode"];
+            /** Base Game Id */
+            base_game_id?: number | null;
+        };
+        /**
+         * GameList
+         * @description The lists each person keeps. They point to games of the shared catalog.
+         * @enum {string}
+         */
+        GameList: "collection" | "favorites" | "wishlist";
+        /** GameNameMatches */
+        GameNameMatches: {
+            identical: components["schemas"]["GameSummary"] | null;
+            /** Similar */
+            similar: components["schemas"]["GameSummary"][];
+        };
+        /** GamePage */
+        GamePage: {
+            /** Games */
+            games: components["schemas"]["GameSummary"][];
+            /** Has More */
+            has_more: boolean;
+        };
         /** GameSummary */
         GameSummary: {
             /** Id */
@@ -199,6 +349,14 @@ export interface components {
             /** Maximum Playing Minutes */
             maximum_playing_minutes: number | null;
             default_match_mode: components["schemas"]["MatchMode"];
+            /** Is Expansion */
+            is_expansion: boolean;
+            /** Is In Collection */
+            is_in_collection: boolean;
+            /** Is Favorite */
+            is_favorite: boolean;
+            /** Is In Wishlist */
+            is_in_wishlist: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -224,6 +382,30 @@ export interface components {
          * @enum {string}
          */
         MatchMode: "competitive" | "cooperative" | "team_based";
+        /** NewGameForm */
+        NewGameForm: {
+            /** Name */
+            name: string;
+            /** Year Published */
+            year_published?: number | null;
+            /** Minimum Players */
+            minimum_players?: number | null;
+            /** Maximum Players */
+            maximum_players?: number | null;
+            /** Minimum Playing Minutes */
+            minimum_playing_minutes?: number | null;
+            /** Maximum Playing Minutes */
+            maximum_playing_minutes?: number | null;
+            default_match_mode: components["schemas"]["MatchMode"];
+            /** Base Game Id */
+            base_game_id?: number | null;
+            /**
+             * Is Different Confirmed
+             * @default false
+             */
+            is_different_confirmed: boolean;
+            game_list?: components["schemas"]["GameList"] | null;
+        };
         /** PasswordResetForm */
         PasswordResetForm: {
             /** Token */
@@ -558,12 +740,18 @@ export interface operations {
             };
         };
     };
-    list_games_api_games_get: {
+    read_games_api_games_get: {
         parameters: {
-            query?: never;
+            query?: {
+                search?: string | null;
+                list?: components["schemas"]["GameList"] | null;
+                page?: number;
+            };
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                session?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
@@ -573,7 +761,255 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GameSummary"][];
+                    "application/json": components["schemas"]["GamePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_game_api_games_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewGameForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_name_matches_api_games_name_matches_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameNameMatches"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_game_api_games__game_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_game_api_games__game_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GameForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_confirmed_name_api_games__game_id__names_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmedNameForm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_in_list_api_games__game_id__lists__game_list__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+                game_list: components["schemas"]["GameList"];
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_from_list_api_games__game_id__lists__game_list__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: number;
+                game_list: components["schemas"]["GameList"];
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -38,7 +38,7 @@ describe('RegisterPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(await screen.findByRole('heading', { name: 'Hola, erik' })).toBeInTheDocument();
-    expect(receiveForm).toHaveBeenCalledWith({
+    expect(receiveForm.mock.calls[0]?.[0]).toEqual({
       username: 'erik',
       email: ERIK.email,
       password: 'correct-horse',
@@ -148,7 +148,10 @@ describe('password recovery', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar contraseña' }));
 
     expect(await findPageTitle('Meeplario')).toBeInTheDocument();
-    expect(receiveForm).toHaveBeenCalledWith({ token: 'secret-token', password: 'a-new-password' });
+    expect(receiveForm.mock.calls[0]?.[0]).toEqual({
+      token: 'secret-token',
+      password: 'a-new-password',
+    });
   });
 
   it('offers another link when this one no longer works', async () => {

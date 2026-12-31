@@ -11,7 +11,10 @@ function renderRoute(path: string) {
 }
 
 beforeEach(() => {
-  mockApi({ 'GET /auth/me': { body: ERIK }, 'GET /games': { body: [] } });
+  mockApi({
+    'GET /auth/me': { body: ERIK },
+    'GET /games': { body: { games: [], has_more: false } },
+  });
 });
 
 afterEach(() => {
