@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { EmptyState } from '../components/EmptyState';
+import { LoadMoreButton } from '../components/LoadMoreButton';
 import { OptionToggle } from '../components/OptionToggle';
 import { PageContainer } from '../components/PageContainer';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -111,20 +112,7 @@ export function GamesPage() {
                   <GameCard key={game.id} game={game} />
                 ))}
               </ResponsiveGrid>
-              {gamesQuery.hasNextPage ? (
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="secondary"
-                  loading={gamesQuery.isFetchingNextPage}
-                  onClick={() => {
-                    void gamesQuery.fetchNextPage();
-                  }}
-                  sx={{ marginTop: 3 }}
-                >
-                  Ver más juegos
-                </Button>
-              ) : null}
+              <LoadMoreButton label="Ver más juegos" query={gamesQuery} />
             </>
           )
         }

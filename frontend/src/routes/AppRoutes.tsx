@@ -8,12 +8,16 @@ import { EditGamePage } from '../pages/EditGamePage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { GameDetailsPage } from '../pages/GameDetailsPage';
 import { GamesPage } from '../pages/GamesPage';
+import { GroupPage } from '../pages/GroupPage';
+import { GroupsPage } from '../pages/GroupsPage';
 import { HomePage } from '../pages/HomePage';
+import { JoinGroupPage } from '../pages/JoinGroupPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
+import { SuggestionsPage } from '../pages/SuggestionsPage';
 import { SessionRoutes } from './SessionRoutes';
 
 export function AppRoutes() {
@@ -23,6 +27,7 @@ export function AppRoutes() {
         <Route path={ROUTE_PATHS.home} element={<HomePage />} />
         <Route path={ROUTE_PATHS.games} element={<GamesPage />} />
         <Route path={ROUTE_PATHS.gameDetails} element={<GameDetailsPage />} />
+        <Route path={ROUTE_PATHS.joinGroup} element={<JoinGroupPage />} />
         <Route path={ROUTE_PATHS.resetPassword} element={<ResetPasswordPage />} />
         <Route element={<SessionRoutes audience="guests" />}>
           <Route path={ROUTE_PATHS.login} element={<LoginPage />} />
@@ -41,15 +46,9 @@ export function AppRoutes() {
               />
             }
           />
-          <Route
-            path={ROUTE_PATHS.groups}
-            element={
-              <ComingSoonPage
-                title="Tus grupos"
-                description="Muy pronto podrás compartir tus juegos con tu pareja o tus amigos."
-              />
-            }
-          />
+          <Route path={ROUTE_PATHS.groups} element={<GroupsPage />} />
+          <Route path={ROUTE_PATHS.groupDetails} element={<GroupPage />} />
+          <Route path={ROUTE_PATHS.suggestions} element={<SuggestionsPage />} />
           <Route path={ROUTE_PATHS.profile} element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
