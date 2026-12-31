@@ -11,7 +11,9 @@ Se actualiza en cada PR.
 - `GET /api/health`: indica si la base de datos responde.
 - Frontend con React, MUI y TypeScript estricto, y revisión de formato, tipos y tests.
 - Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
-- Pantallas de inicio (provisional) y de página no encontrada.
+- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
+- Pantalla de página no encontrada.
+- Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
 
 ## Pendiente de configurar
 
@@ -33,6 +35,16 @@ Proyecto `board-game-organizer`, en São Paulo, con tres ramas:
 
 Antes de publicar hay que cambiar la contraseña de la rama `main`: las ramas `develop` y `test` se crearon a partir de ella y pueden compartirla.
 
+### CSV de BGG
+
+`boardgames_ranks.csv` está solo en local: el repo es público y el archivo tiene la licencia de BGG. Contiene 184.428 juegos, de los que 40.632 son expansiones.
+
+- **Trae:** `bgg_id`, nombre principal, año, nota media, posición en el ranking y si es expansión.
+- **No trae:** nombres en español, portada, descripción, jugadores, duración, dificultad ni a qué juego base pertenece cada expansión.
+- **A tener en cuenta:** 5.504 nombres se repiten, así que el nombre no basta para identificar un juego; hay que mostrar el año. Algunos tienen 255 caracteres, más que los 200 previstos para `game_names.name`.
+
+Sirve para buscar juegos sin depender de la API. Los datos que faltan necesitan el token.
+
 ### Token de BGG
 
 1. Entrar en `https://boardgamegeek.com/applications` y crear una aplicación **no comercial**.
@@ -49,7 +61,7 @@ Antes de publicar hay que cambiar la contraseña de la rama `main`: las ramas `d
 
 ## Pendiente de desarrollar
 
-- **Fase 0:** navegación, integración continua y primer deploy.
+- **Fase 0:** integración continua y primer deploy.
 - **Fase 1:** registro con nombre de usuario, login, perfil y recuperación de contraseña.
 - **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
 - **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
