@@ -22,6 +22,7 @@ def main() -> None:
     )
     os.environ["DATABASE_URL"] = database_url
     os.environ["EMAIL_DELIVERY"] = EmailDelivery.DISABLED
+    os.environ["BGG_TOKEN"] = ""
     with create_isolated_schema(database_url):
         uvicorn.run("main:app", host=HOST, port=PORT, log_level="warning")
 

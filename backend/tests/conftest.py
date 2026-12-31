@@ -16,6 +16,7 @@ from app.models.authentication import LoginSession
 from app.models.user import Player, User
 from app.routers.dependencies import (
     SESSION_COOKIE_NAME,
+    get_bgg_client,
     get_email_sender,
     get_optional_email_sender,
 )
@@ -101,6 +102,8 @@ def application(database_session: Session) -> FastAPI:
     test_application = create_app()
     test_application.dependency_overrides[get_database_session] = provide_database_session
     test_application.dependency_overrides[get_optional_email_sender] = lambda: None
+    # The token of whoever runs the tests is real, but no test may use it.
+    test_application.dependency_overrides[get_bgg_client] = lambda: None
     return test_application
 
 
