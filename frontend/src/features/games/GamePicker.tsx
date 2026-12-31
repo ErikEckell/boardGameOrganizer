@@ -13,6 +13,8 @@ interface GamePickerProps<Game extends PickedGame> {
   value: Game | null;
   onChange: (game: GameSummary | null) => void;
   gameList?: GameList;
+  /** Only games that can be played in this group, or in any of theirs when it is null. */
+  playableInGroupId?: number | null;
   /** A game that makes no sense here, such as the one being edited. */
   excludedGameId?: number;
   helperText?: string | undefined;
@@ -25,6 +27,7 @@ export function GamePicker<Game extends PickedGame>({
   value,
   onChange,
   gameList,
+  playableInGroupId,
   excludedGameId,
   helperText,
   errorMessage,
@@ -33,7 +36,7 @@ export function GamePicker<Game extends PickedGame>({
   const settledText = useDebouncedValue(searchText.trim());
   // Once a game is chosen its name fills the field, and that is not a new search.
   const search = settledText === value?.name ? '' : settledText;
-  const { data: games = [], isFetching } = useGames({ search, gameList });
+  const { data: games = [], isFetching } = useGames({ search, gameList, playableInGroupId });
 
   return (
     <Autocomplete<PickedGame>

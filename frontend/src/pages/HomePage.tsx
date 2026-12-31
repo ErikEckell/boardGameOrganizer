@@ -13,7 +13,7 @@ const FEATURES = [
   { title: 'Tu colección', detail: 'Guarda los juegos que tienes y marca tus favoritos.' },
   { title: 'Tus grupos', detail: 'Mira qué juegos tienen entre todos, sin repetidos.' },
   { title: '¿Qué jugamos hoy?', detail: 'Encuentra un juego según cuántos son y el tiempo.' },
-  { title: 'Tus partidas', detail: 'Muy pronto: anota qué jugaste, con quién y quién ganó.' },
+  { title: 'Tus partidas', detail: 'Anota qué jugaste, con quién y quién ganó.' },
 ] as const;
 
 const SHORTCUTS = [
@@ -21,6 +21,11 @@ const SHORTCUTS = [
     title: '¿Qué jugamos hoy?',
     detail: 'Según cuántos son y cuánto tiempo tienen.',
     path: ROUTE_PATHS.suggestions,
+  },
+  {
+    title: 'Tus partidas',
+    detail: 'Qué jugaste, con quién y quién ganó.',
+    path: ROUTE_PATHS.matches,
   },
   {
     title: 'Añadir un juego',
@@ -40,7 +45,7 @@ function MemberHome({ username }: { username: string }) {
       <Typography component="h2" variant="h6" sx={{ marginBottom: 2, overflowWrap: 'anywhere' }}>
         Hola, {username}
       </Typography>
-      <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 4 }}>
+      <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 3 }}>
         {SHORTCUTS.map(({ title, detail, path }) => (
           <EntityCard key={path} title={title} details={[detail]} to={path} />
         ))}

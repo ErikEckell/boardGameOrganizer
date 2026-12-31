@@ -15,9 +15,14 @@ interface GameFilters {
   search?: string;
   /** Without a list it shows the catalog everyone shares. */
   gameList?: GameList | undefined;
+  /** Games that can be played in this group, or in any of theirs when it is null. */
+  playableInGroupId?: number | null | undefined;
 }
 
-function buildGamesPath({ search, gameList }: GameFilters, page: number): string {
+function buildGamesPath(
+  { search, gameList, playableInGroupId }: GameFilters,
+  page: number,
+): string {
   const parameters = new URLSearchParams({ page: String(page) });
   if (search) {
     parameters.set('search', search);
@@ -25,7 +30,15 @@ function buildGamesPath({ search, gameList }: GameFilters, page: number): string
   if (gameList) {
     parameters.set('list', gameList);
   }
-  return `/games?${parameters.toString()}`;
+  if (playableInGroupId === undefined) {
+    return `/games?${parameters.toString()}`;
+  }
+  // The best results fit in one page, so this list has no more.
+  parameters.delete('page');
+  if (playableInGroupId !== null) {
+    parameters.set('group_id', String(playableInGroupId));
+  }
+  return `/match-options/games?${parameters.toString()}`;
 }
 
 /** While a new search loads, the previous results of the same list stay on screen. */

@@ -31,6 +31,8 @@ export function Form({ submitLabel, isSubmitting, error, onSubmit, children, foo
       sx={{ maxWidth: FORM_WIDTH_PIXELS, marginInline: 'auto' }}
       onSubmit={(event) => {
         event.preventDefault();
+        // A dialog opened from another form would also send that one.
+        event.stopPropagation();
         if (!isSubmitting) {
           onSubmit();
         }

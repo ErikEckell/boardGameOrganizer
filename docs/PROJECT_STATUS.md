@@ -11,7 +11,7 @@ Se actualiza en cada PR.
 - `GET /api/health`: indica si la base de datos responde.
 - Frontend con React, MUI y TypeScript estricto, y revisión de formato, tipos y tests.
 - Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
-- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
+- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
 - Encabezado fijo con el título de cada página, dentro de `PageContainer`.
@@ -47,6 +47,16 @@ Se actualiza en cada PR.
 - Invitación con un enlace que dura 7 días y se puede anular, para compartir o enviar por correo.
 - Lista del grupo: cada juego aparece una vez, con quiénes lo tienen. Igual con los deseos, y avisa si alguien ya tiene el juego.
 - ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo y el modo, o uno al azar. La dificultad se añadirá con los datos de BGG.
+
+### Fase 4: partidas
+
+- Registro en tres pasos (juego, personas y resultado), con el día, el modo del juego y uno mismo ya elegidos.
+- Tres modos: competitivo, con uno o varios ganadores; cooperativo, donde ganan o pierden todos; y por equipos. Puntajes, expansiones, duración y notas son opcionales.
+- Se puede jugar con juegos propios o de los grupos a los que se pertenece.
+- Una partida personal la ven quien la registró y quienes jugaron con cuenta. Una de grupo, todos sus miembros. Solo la cambia quien la registró.
+- Invitados sin cuenta. El mismo nombre reutiliza a la misma persona.
+- Invitación por correo a un invitado, con un enlace de un solo uso que dura 30 días. Al aceptarla, sus partidas pasan a su cuenta. Si el correo falla, se puede reenviar.
+- Partidas en su propia lista, en la ficha del juego y en el grupo.
 
 ## Pendiente de configurar
 
@@ -98,7 +108,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 - **Fase 0:** integración continua.
 - **Fase 2:** búsqueda y portadas de BGG, cron de BGG y comando para unificar juegos repetidos.
-- **Fase 4:** partidas, invitados e invitación por correo.
 - **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
 - **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
 
