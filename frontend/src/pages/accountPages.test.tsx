@@ -98,7 +98,7 @@ describe('LoginPage', () => {
     });
 
     await fillField('Correo', ERIK.email);
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El correo o la contraseña no son correctos.',
@@ -120,7 +120,7 @@ describe('LoginPage', () => {
 
   it('explains that there is no connection', async () => {
     const { fetchMock } = openPage('/login');
-    const loginButton = await screen.findByRole('button', { name: 'Entrar' });
+    const loginButton = await screen.findByRole('button', { name: 'Iniciar sesión' });
     fetchMock.mockRejectedValue(new TypeError('Offline'));
 
     await userEvent.click(loginButton);

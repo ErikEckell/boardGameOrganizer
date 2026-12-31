@@ -364,7 +364,7 @@ describe('GuestInvitationPage', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo una cuenta' }));
     await fillField('Correo', ERIK.email);
-    await press('Entrar');
+    await press('Iniciar sesión');
 
     expect(await screen.findByRole('button', { name: 'Sí, soy yo' })).toBeInTheDocument();
   });

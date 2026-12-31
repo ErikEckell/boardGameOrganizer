@@ -18,7 +18,7 @@ function findPageTitle(name: string) {
 async function logIn() {
   await fillField('Correo', ERIK.email);
   await fillField('Contraseña', 'correct-horse');
-  await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 }
 
 describe('SessionRoutes', () => {
@@ -28,7 +28,7 @@ describe('SessionRoutes', () => {
       mockApi({ 'GET /auth/me': LOGGED_OUT });
       renderWithProviders(<AppRoutes />, path);
 
-      expect(await findPageTitle('Entrar')).toBeInTheDocument();
+      expect(await findPageTitle('Iniciar sesión')).toBeInTheDocument();
       expect(screen.queryByRole('navigation')).toBeNull();
     },
   );
@@ -36,7 +36,7 @@ describe('SessionRoutes', () => {
   it('returns to the private page after logging in', async () => {
     mockApi({ 'GET /auth/me': LOGGED_OUT, 'POST /auth/login': { body: ERIK } });
     renderWithProviders(<AppRoutes />, '/groups');
-    await findPageTitle('Entrar');
+    await findPageTitle('Iniciar sesión');
 
     await logIn();
 
@@ -70,7 +70,7 @@ describe('SessionRoutes', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
 
-    expect(await findPageTitle('Entrar')).toBeInTheDocument();
+    expect(await findPageTitle('Iniciar sesión')).toBeInTheDocument();
   });
 
   it('asks to log in when the session ends while saving', async () => {
@@ -79,6 +79,6 @@ describe('SessionRoutes', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Guardar cambios' }));
 
-    expect(await findPageTitle('Entrar')).toBeInTheDocument();
+    expect(await findPageTitle('Iniciar sesión')).toBeInTheDocument();
   });
 });

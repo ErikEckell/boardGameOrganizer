@@ -218,7 +218,7 @@ describe('JoinGroupPage', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Ya tengo una cuenta' }));
     await fillField('Correo', ERIK.email);
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByRole('button', { name: 'Unirme' })).toBeInTheDocument();
   });
