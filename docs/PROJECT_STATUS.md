@@ -48,6 +48,7 @@ Se actualiza en cada PR.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
 - Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
+- Logo oficial "Powered by BGG", con su versión para el modo oscuro (`PoweredByBgg`), donde aparecen sus datos.
 - Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
 - Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico, usa el año si el nombre se repite y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
 
@@ -93,7 +94,7 @@ Se actualiza en cada PR.
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
-| Token de BGG | Hecho en local. Falta en Vercel producción | `BGG_TOKEN` |
+| Token de BGG | Hecho en local y en Vercel producción | `BGG_TOKEN` |
 | Tarea diaria de BGG | Hecho en Vercel producción. Trabaja cuando exista el token | `CRON_SECRET` |
 | Gmail | Hecho en Vercel producción | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
@@ -134,8 +135,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 5. En Vercel, solo en producción: `EMAIL_DELIVERY=smtp` y `APP_BASE_URL` con la dirección de la app. En local, `EMAIL_DELIVERY=console` muestra los correos en la terminal, sin enviarlos.
 
 ## Pendiente de desarrollar
-
-- **Logo oficial "Powered by BGG":** ahora es un enlace de texto. BGG no deja descargarlo de forma automática: hay que bajarlo de su página de términos de la API
 
 Para más adelante:
 

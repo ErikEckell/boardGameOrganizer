@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SearchField } from '../components/SearchField';
 import { ROUTE_PATHS } from '../constants/routePaths';
+import { PoweredByBgg } from '../features/bgg/PoweredByBgg';
 import { GameCard } from '../features/games/GameCard';
 import type { GameList } from '../features/games/gameTypes';
 import { useGames } from '../features/games/useGames';
@@ -104,6 +106,11 @@ export function GamesPage() {
                 ))}
               </ResponsiveGrid>
               <LoadMoreButton label="Ver más juegos" query={gamesQuery} />
+              {games.some(({ thumbnail_url }) => thumbnail_url !== null) ? (
+                <Box sx={{ marginTop: 3 }}>
+                  <PoweredByBgg />
+                </Box>
+              ) : null}
             </>
           )
         }

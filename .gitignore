@@ -28,6 +28,7 @@ test-results/
 
 # BoardGameGeek data, under its own license
 boardgames_ranks.csv
+Powered by BGG logos/
 
 # Local tooling
 .claude/settings.local.json
