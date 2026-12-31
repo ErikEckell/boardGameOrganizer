@@ -6,6 +6,11 @@ from app.integrations.email.templates import TEMPLATES, TEMPLATES_FOLDER, build_
 VALUES = {
     EmailTemplate.WELCOME: {"username": "ana", "app_link": "https://example.com"},
     EmailTemplate.PASSWORD_RESET: {"username": "ana", "reset_link": "https://example.com/#a"},
+    EmailTemplate.GROUP_INVITATION: {
+        "inviter": "erik",
+        "group_name": "Los jueves",
+        "invite_link": "https://example.com/join/a",
+    },
 }
 
 
@@ -15,7 +20,7 @@ def test_every_template_is_complete(template: EmailTemplate) -> None:
 
     assert email.recipient == "ana@example.com"
     assert email.subject
-    assert email.body.startswith("Hola, ana:")
+    assert email.body.startswith("Hola")
     assert "$" not in email.subject + email.body
     for value in VALUES[template].values():
         assert value in email.body
