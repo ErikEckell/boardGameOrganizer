@@ -17,7 +17,7 @@ class PlayerRow:
     guest_creator_id: int | None
 
 
-def _name_of_player() -> ColumnElement[str]:
+def get_name_of_player() -> ColumnElement[str]:
     return func.coalesce(User.username, Guest.name)
 
 
@@ -25,7 +25,7 @@ def list_player_rows(
     database_session: Session, player_ids: Collection[int]
 ) -> dict[int, PlayerRow]:
     statement = (
-        select(Player.id, _name_of_player(), User.id.is_(None), Guest.created_by_user_id)
+        select(Player.id, get_name_of_player(), User.id.is_(None), Guest.created_by_user_id)
         .outerjoin(User, User.player_id == Player.id)
         .outerjoin(Guest, Guest.player_id == Player.id)
         .where(Player.id.in_(player_ids))
@@ -62,7 +62,7 @@ def list_available_player_rows(
         .scalar_subquery()
     )
     statement = (
-        select(Player.id, _name_of_player(), User.id.is_(None), Guest.created_by_user_id)
+        select(Player.id, get_name_of_player(), User.id.is_(None), Guest.created_by_user_id)
         .outerjoin(User, User.player_id == Player.id)
         .outerjoin(Guest, Guest.player_id == Player.id)
         .where(
@@ -76,7 +76,7 @@ def list_available_player_rows(
         .order_by(
             (Player.id == user.player_id).desc(),
             last_played_on.desc().nulls_last(),
-            func.lower(_name_of_player()),
+            func.lower(get_name_of_player()),
         )
     )
     return [PlayerRow(*row) for row in database_session.execute(statement)]

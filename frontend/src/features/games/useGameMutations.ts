@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { getFromApi, sendToApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type {
   ConfirmedNameForm,
   GameDetails,
@@ -9,12 +10,20 @@ import type {
   GameNameMatches,
   NewGameForm,
 } from './gameTypes';
-import { gameQueryKeys } from './useGames';
 
-/** Everything that shows games is loaded again, because one change can affect many lists. */
+/** Names and lists of games also appear in matches, rankings and statistics. */
+const DATA_WITH_GAMES = [
+  QUERY_KEY_ROOTS.games,
+  QUERY_KEY_ROOTS.matches,
+  QUERY_KEY_ROOTS.reviews,
+  QUERY_KEY_ROOTS.statistics,
+];
+
+/** Only what is on screen loads again now. The rest waits until someone opens it. */
 function useRefreshGames() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: gameQueryKeys.all });
+  return () =>
+    Promise.all(DATA_WITH_GAMES.map((root) => queryClient.invalidateQueries({ queryKey: [root] })));
 }
 
 export function useAddGame() {

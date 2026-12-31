@@ -25,6 +25,8 @@ import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGame } from '../features/games/useGames';
 import { getRecordGameMatchPath } from '../features/matches/matchLinks';
 import { MatchList } from '../features/matches/MatchList';
+import { GameReviewsSection } from '../features/reviews/GameReviewsSection';
+import { GameResults } from '../features/statistics/GameResults';
 import { useNumericParameter } from '../routes/useNumericParameter';
 
 interface ListOption {
@@ -142,8 +144,10 @@ export function GameDetailsPage() {
                 </ResponsiveGrid>
               </PageSection>
             ) : null}
+            {user ? <GameReviewsSection gameId={gameId} /> : null}
             {user ? (
               <PageSection title="Partidas">
+                <GameResults gameId={gameId} />
                 {loadedGame.is_in_collection ? (
                   <Button
                     component={Link}

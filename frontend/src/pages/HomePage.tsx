@@ -37,6 +37,16 @@ const SHORTCUTS = [
     detail: 'Los juegos de todos en una sola lista.',
     path: ROUTE_PATHS.groups,
   },
+  {
+    title: 'Rankings',
+    detail: 'Los juegos mejor valorados, por ti y por los demás.',
+    path: ROUTE_PATHS.rankings,
+  },
+  {
+    title: 'Estadísticas y logros',
+    detail: 'Tus victorias, tus rachas y lo que más juegas.',
+    path: ROUTE_PATHS.statistics,
+  },
 ] as const;
 
 function MemberHome({ username }: { username: string }) {
@@ -45,7 +55,7 @@ function MemberHome({ username }: { username: string }) {
       <Typography component="h2" variant="h6" sx={{ marginBottom: 2, overflowWrap: 'anywhere' }}>
         Hola, {username}
       </Typography>
-      <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 3 }}>
+      <ResponsiveGrid columnSpans={{ xs: 12, sm: 6, md: 4 }}>
         {SHORTCUTS.map(({ title, detail, path }) => (
           <EntityCard key={path} title={title} details={[detail]} to={path} />
         ))}

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { sendToApi } from '../../api/httpClient';
+import { QUERY_KEY_ROOTS } from '../../api/queryKeys';
 import type { AvailablePlayer, MatchForm, MatchSummary } from './matchTypes';
 import { matchQueryKeys } from './useMatches';
 
@@ -15,6 +16,7 @@ export function useSaveMatch(matchId: number | null) {
     onSuccess: (match) => {
       queryClient.setQueryData(matchQueryKeys.details(match.id), match);
       void queryClient.invalidateQueries({ queryKey: matchQueryKeys.lists });
+      void queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.statistics] });
       void queryClient.invalidateQueries({ queryKey: matchQueryKeys.players });
     },
   });
@@ -27,6 +29,7 @@ export function useDeleteMatch(matchId: number) {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: matchQueryKeys.details(matchId) });
       void queryClient.invalidateQueries({ queryKey: matchQueryKeys.lists });
+      void queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.statistics] });
     },
   });
 }
@@ -53,6 +56,10 @@ export function useAcceptGuestInvitation() {
   return useMutation({
     mutationFn: (token: string) =>
       sendToApi<undefined>('POST', '/guest-invitations/accept', { token }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: matchQueryKeys.all }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: matchQueryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY_ROOTS.statistics] }),
+      ]),
   });
 }

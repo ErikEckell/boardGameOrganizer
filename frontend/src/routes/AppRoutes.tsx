@@ -18,9 +18,11 @@ import { MatchesPage } from '../pages/MatchesPage';
 import { MatchPage } from '../pages/MatchPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProfilePage } from '../pages/ProfilePage';
+import { RankingsPage } from '../pages/RankingsPage';
 import { RecordMatchPage } from '../pages/RecordMatchPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
+import { StatisticsPage } from '../pages/StatisticsPage';
 import { SuggestionsPage } from '../pages/SuggestionsPage';
 import { SessionRoutes } from './SessionRoutes';
 
@@ -49,6 +51,8 @@ export function AppRoutes() {
           <Route path={ROUTE_PATHS.groups} element={<GroupsPage />} />
           <Route path={ROUTE_PATHS.groupDetails} element={<GroupPage />} />
           <Route path={ROUTE_PATHS.suggestions} element={<SuggestionsPage />} />
+          <Route path={ROUTE_PATHS.rankings} element={<RankingsPage />} />
+          <Route path={ROUTE_PATHS.statistics} element={<StatisticsPage />} />
           <Route path={ROUTE_PATHS.profile} element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
