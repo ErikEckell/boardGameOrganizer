@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 REQUIRED_FIELD_MESSAGE = "Completa este campo."
+INVALID_EMAIL_MESSAGE = "Escribe un correo completo, como nombre@ejemplo.com."
 INVALID_FIELD_MESSAGE = "Revisa este campo."
 INVALID_FORM_MESSAGE = "Revisa los campos marcados."
 MESSAGES_BY_VALIDATION_TYPE = {
@@ -13,6 +14,7 @@ MESSAGES_BY_VALIDATION_TYPE = {
     "string_too_long": "Es demasiado largo.",
 }
 CUSTOM_VALIDATION_TYPE = "value_error"
+EMAIL_FIELD = "email"
 
 
 class AppError(Exception):
@@ -85,6 +87,8 @@ def handle_validation_error(_request: Request, error: Exception) -> JSONResponse
         field = ".".join(str(part) for part in problem["loc"][1:])
         if problem["type"] == CUSTOM_VALIDATION_TYPE and "error" in problem.get("ctx", {}):
             message = str(problem["ctx"]["error"])
+        elif problem["type"] == CUSTOM_VALIDATION_TYPE and field == EMAIL_FIELD:
+            message = INVALID_EMAIL_MESSAGE
         else:
             message = MESSAGES_BY_VALIDATION_TYPE.get(problem["type"], INVALID_FIELD_MESSAGE)
         field_errors.setdefault(field, message)

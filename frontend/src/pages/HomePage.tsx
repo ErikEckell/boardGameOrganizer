@@ -7,6 +7,7 @@ import { PageContainer } from '../components/PageContainer';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { APP_NAME } from '../constants/brand';
 import { ROUTE_PATHS } from '../constants/routePaths';
+import { useCurrentUser } from '../features/auth/useCurrentUser';
 
 const PLANNED_FEATURES = [
   { title: 'Tu colección', detail: 'Guarda los juegos que tienes y marca tus favoritos.' },
@@ -16,8 +17,24 @@ const PLANNED_FEATURES = [
 ] as const;
 
 export function HomePage() {
+  const { data: user } = useCurrentUser();
+
   return (
-    <PageContainer title={APP_NAME}>
+    <PageContainer
+      title={APP_NAME}
+      action={
+        user === null ? (
+          <Button component={Link} to={ROUTE_PATHS.login} color="inherit">
+            Entrar
+          </Button>
+        ) : null
+      }
+    >
+      {user ? (
+        <Typography component="h2" variant="h6" sx={{ overflowWrap: 'anywhere' }}>
+          Hola, {user.username}
+        </Typography>
+      ) : null}
       <Typography color="textSecondary" sx={{ marginBottom: 2 }}>
         Una app gratuita para organizar tus juegos y tus partidas con quienes juegas. Está en
         construcción, y esto es lo que podrás hacer:
@@ -27,8 +44,13 @@ export function HomePage() {
           <EntityCard key={title} title={title} details={[detail]} />
         ))}
       </ResponsiveGrid>
-      <Button component={Link} to={ROUTE_PATHS.games} variant="contained" sx={{ marginTop: 3 }}>
-        Ver juegos de prueba
+      <Button
+        component={Link}
+        to={user === null ? ROUTE_PATHS.register : ROUTE_PATHS.games}
+        variant="contained"
+        sx={{ marginTop: 3 }}
+      >
+        {user === null ? 'Crear cuenta' : 'Ver juegos de prueba'}
       </Button>
     </PageContainer>
   );
