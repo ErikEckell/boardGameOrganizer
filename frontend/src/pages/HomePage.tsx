@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { EntityCard } from '../components/EntityCard';
 import { PageContainer } from '../components/PageContainer';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
+import { APP_NAME } from '../constants/brand';
 import { ROUTE_PATHS } from '../constants/routePaths';
 
 const PLANNED_FEATURES = [
@@ -16,11 +17,8 @@ const PLANNED_FEATURES = [
 
 export function HomePage() {
   return (
-    <PageContainer>
-      <Typography component="h1" variant="h4">
-        Mis juegos de mesa
-      </Typography>
-      <Typography color="textSecondary" sx={{ marginY: 2 }}>
+    <PageContainer title={APP_NAME}>
+      <Typography color="textSecondary" sx={{ marginBottom: 2 }}>
         Una app gratuita para organizar tus juegos y tus partidas con quienes juegas. Está en
         construcción, y esto es lo que podrás hacer:
       </Typography>

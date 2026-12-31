@@ -7,7 +7,7 @@ import { ROUTE_PATHS } from '../constants/routePaths';
 
 export function NotFoundPage() {
   return (
-    <PageContainer>
+    <PageContainer title="Página no encontrada">
       <EmptyState
         title="No encontramos esta página"
         description="Puede que el enlace esté mal escrito o que ya no exista."

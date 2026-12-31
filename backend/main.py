@@ -7,7 +7,7 @@ API_PREFIX = "/api"
 
 def create_app() -> FastAPI:
     application = FastAPI(
-        title="boardGameOrganizer",
+        title="Meeplario",
         docs_url=f"{API_PREFIX}/docs",
         redoc_url=None,
         openapi_url=f"{API_PREFIX}/openapi.json",
