@@ -72,12 +72,13 @@ Se actualiza en cada PR.
 - Logros, definidos en `app/core/achievements.py`. Para añadir uno basta con una línea ahí.
 - Nada de esto se guarda, salvo las reseñas: se calcula al consultarlo.
 
-### Fase 6: cierre (en curso)
+### Fase 6: cierre
 
 - App instalable, con icono propio y a pantalla completa. En el perfil aparece cómo instalarla si el dispositivo lo permite. Necesita conexión.
 - Cada página se descarga al abrirla: la primera carga baja de 225 a 154 kB.
 - Si una página no se puede cargar, la app lo explica y sigue funcionando.
 - Accesibilidad revisada con axe en todas las pantallas, en claro y oscuro. Al cambiar de página se empieza arriba y los lectores de pantalla dicen el título.
+- Dos flujos completos con Playwright, en móvil y escritorio: de crear la cuenta a ver las estadísticas, e invitar a alguien a un grupo.
 
 ## Pendiente de configurar
 
@@ -130,7 +131,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 ## Pendiente de desarrollar
 
 - **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
-- **Fase 6:** flujos completos con Playwright y README.
 
 Para más adelante:
 
