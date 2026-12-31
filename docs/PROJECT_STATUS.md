@@ -4,7 +4,7 @@ Se actualiza en cada PR.
 
 ## Implementado
 
-### Fase 0: base (en curso)
+### Fase 0: base
 
 - Reglas del proyecto en `CLAUDE.md` y ramas `main` y `develop`.
 - Backend con FastAPI, conexión a Neon y revisión de formato, tipos y tests.
@@ -17,6 +17,7 @@ Se actualiza en cada PR.
 - Encabezado fijo con el título de cada página, dentro de `PageContainer`.
 - Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
+- Integración continua con GitHub Actions: formato, lint, tipos, tests y build en cada PR.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
 
 ### Fase 1: usuarios
@@ -78,6 +79,7 @@ Se actualiza en cada PR.
 | Neon para desarrollo y tests | Hecho | `DATABASE_URL`, `TEST_DATABASE_URL` |
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
+| Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
 | Tarea diaria de BGG | Pendiente. Una clave larga al azar, solo en Vercel producción | `CRON_SECRET` |
 | Gmail | Falta la dirección. La contraseña de aplicación ya está en Vercel | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
@@ -120,7 +122,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 ## Pendiente de desarrollar
 
-- **Fase 0:** integración continua.
 - **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
 - **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
 
