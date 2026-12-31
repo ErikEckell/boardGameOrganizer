@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "API for organizing board games, matches and shared collections"
 requires-python = "==3.12.*"
 dependencies = [
+  "alembic>=1.20.1",
   "fastapi",
   "psycopg[binary]",
   "pydantic-settings",

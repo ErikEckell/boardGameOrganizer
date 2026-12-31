@@ -22,11 +22,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     database_url: str
+    database_url_unpooled: str | None = None
 
-    @field_validator("database_url")
+    @field_validator("database_url", "database_url_unpooled")
     @classmethod
-    def normalize_database_url(cls, database_url: str) -> str:
-        return use_psycopg_driver(database_url)
+    def normalize_database_url(cls, database_url: str | None) -> str | None:
+        return use_psycopg_driver(database_url) if database_url is not None else None
+
+    @property
+    def migration_database_url(self) -> str:
+        """Neon recommends a direct connection to change the database structure."""
+        return self.database_url_unpooled or self.database_url
 
 
 @lru_cache

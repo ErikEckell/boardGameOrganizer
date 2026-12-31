@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:api": "cd ../backend && uv run python -m app.commands.export_openapi | npx --yes openapi-typescript@7 -o ../frontend/src/api/schema.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, FastAPI
 
-from app.routers import health
+from app.routers import games, health
 
 API_PREFIX = "/api"
 
@@ -14,6 +14,7 @@ def create_app() -> FastAPI:
     )
     api_router = APIRouter(prefix=API_PREFIX)
     api_router.include_router(health.router)
+    api_router.include_router(games.router)
     application.include_router(api_router)
     return application
 

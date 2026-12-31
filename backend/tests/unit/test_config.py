@@ -30,3 +30,21 @@ def test_database_url_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     with pytest.raises(ValidationError):
         Settings()
+
+
+def test_migrations_prefer_the_direct_connection() -> None:
+    direct_url = "postgresql://user:password@direct-host/games"
+    settings = Settings(database_url=EXPECTED_URL, database_url_unpooled=direct_url)
+
+    assert settings.migration_database_url == "postgresql+psycopg://user:password@direct-host/games"
+
+
+def test_migrations_use_the_app_connection_without_a_direct_one() -> None:
+    settings = Settings(database_url=EXPECTED_URL, database_url_unpooled=None)
+
+    assert settings.migration_database_url == EXPECTED_URL
+
+
+def test_direct_connection_must_be_postgres() -> None:
+    with pytest.raises(ValidationError):
+        Settings(database_url=EXPECTED_URL, database_url_unpooled="")
