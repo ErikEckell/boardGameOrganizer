@@ -1,9 +1,13 @@
+import { MeepleRow } from '../../components/MeepleRow';
 import { PageSection } from '../../components/PageSection';
 import { RankedList } from '../../components/RankedList';
 import { ResponsiveGrid } from '../../components/ResponsiveGrid';
 import { StatTile } from '../../components/StatTile';
+import { getPieceColor } from '../../theme/pieceColors';
 import { formatPlayingTime, formatWinCount, formatWinPercentage } from './formatStatistics';
 import { useGroupStatistics } from './useStatistics';
+
+const PERSON_SIZE = 36;
 
 /** Extra information about the matches below it, so while it loads or fails nothing is shown. */
 export function GroupResults({ groupId }: { groupId: number }) {
@@ -27,6 +31,7 @@ export function GroupResults({ groupId }: { groupId: number }) {
             name: player.name,
             detail: `Ganó ${formatWinCount(player)}`,
             value: formatWinPercentage(player),
+            illustration: <MeepleRow colors={[getPieceColor(player.name)]} size={PERSON_SIZE} />,
           }))}
         />
       ) : null}

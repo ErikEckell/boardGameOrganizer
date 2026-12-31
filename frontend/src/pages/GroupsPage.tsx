@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { EmptyState } from '../components/EmptyState';
 import { EntityCard } from '../components/EntityCard';
+import { MeepleRow } from '../components/MeepleRow';
 import { NameFormDialog } from '../components/NameFormDialog';
 import { PageContainer } from '../components/PageContainer';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -12,6 +13,7 @@ import { formatMemberCount } from '../features/groups/formatGroup';
 import { getGroupPath } from '../features/groups/groupLinks';
 import { useCreateGroup } from '../features/groups/useGroupMutations';
 import { useGroups } from '../features/groups/useGroups';
+import { getPieceColorAt } from '../theme/pieceColors';
 
 export function GroupsPage() {
   const navigate = useNavigate();
@@ -57,7 +59,14 @@ export function GroupsPage() {
                   title={group.name}
                   subtitle={formatMemberCount(group.member_count)}
                   to={getGroupPath(group.id)}
-                />
+                >
+                  <MeepleRow
+                    colors={Array.from({ length: group.member_count }, (_member, position) =>
+                      getPieceColorAt(group.id + position),
+                    )}
+                    size={32}
+                  />
+                </EntityCard>
               ))}
             </ResponsiveGrid>
           )

@@ -1,9 +1,12 @@
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { Link, useSearchParams } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
+import { CoverImage } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
+import { MeepleRow } from '../components/MeepleRow';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -25,7 +28,11 @@ import {
 import type { PersonalStatistics } from '../features/statistics/statisticsTypes';
 import { usePersonalStatistics } from '../features/statistics/useStatistics';
 import { parseId } from '../routes/useNumericParameter';
+import { getPieceColor } from '../theme/pieceColors';
 
+const COVER_SIZE = 44;
+const PERSON_SIZE = 36;
+const YEAR_FIELD_WIDTH_PIXELS = 280;
 const YEAR_PARAMETER = 'year';
 const ALL_YEARS = 'all';
 const VISIBLE_UNPLAYED_GAMES = 10;
@@ -77,6 +84,7 @@ function StatisticsDetails({ statistics }: { statistics: PersonalStatistics }) {
             detail: `Ganaste ${String(win_count)}`,
             value: formatMatchCount(match_count),
             to: getGamePath(game.id),
+            illustration: <CoverImage name={game.name} imageUrl={null} size={COVER_SIZE} />,
           }))}
         />
       </PageSection>
@@ -89,6 +97,7 @@ function StatisticsDetails({ statistics }: { statistics: PersonalStatistics }) {
               key: `${name}-${String(index)}`,
               name,
               value: formatMatchCount(match_count),
+              illustration: <MeepleRow colors={[getPieceColor(name)]} size={PERSON_SIZE} />,
             }))}
           />
         </PageSection>
@@ -131,7 +140,7 @@ export function StatisticsPage() {
           return (
             <>
               {years.length > 0 ? (
-                <PageSection title="¿De cuándo?">
+                <Box sx={{ maxWidth: YEAR_FIELD_WIDTH_PIXELS, marginBottom: 3 }}>
                   <SelectField
                     label="Año"
                     options={[
@@ -149,7 +158,7 @@ export function StatisticsPage() {
                       );
                     }}
                   />
-                </PageSection>
+                </Box>
               ) : null}
               {statistics.match_count === 0 ? (
                 <EmptyState
