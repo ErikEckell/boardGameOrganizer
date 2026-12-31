@@ -11,6 +11,7 @@ import { renderWithProviders } from '../test/renderWithProviders';
 
 const SEARCH_LABEL = '¿Qué juego quieres añadir?';
 const SEARCH_IN_BGG = 'Buscar en BoardGameGeek';
+const ADD_BY_HAND = 'Añadirlo a mano';
 const AZUL: BggSearchItem = {
   bgg_id: 230802,
   name: 'Azul',
@@ -46,6 +47,10 @@ function receiveForm(answer: (form: unknown) => MockedAnswer) {
   return vi.fn<(form: unknown) => MockedAnswer>(answer);
 }
 
+function countBggSearches(fetchMock: ReturnType<typeof mockApi>['fetchMock']) {
+  return fetchMock.mock.calls.filter(([url]) => url.includes('/bgg/games?')).length;
+}
+
 function press(name: string) {
   return screen.findByRole('button', { name }).then((button) => userEvent.click(button));
 }
@@ -59,18 +64,20 @@ afterEach(() => {
 });
 
 describe('adding a game from BoardGameGeek', () => {
-  it('only asks BoardGameGeek when someone wants to, and adds the chosen game', async () => {
+  it('searches by itself once the person stops writing, and adds the chosen game', async () => {
     const addGame = receiveForm(() => ({ body: { game: LINKED_AZUL, similar_games: [] } }));
     const { container, fetchMock } = openPage('/games/new', {
       'POST /bgg/games': addGame,
       'GET /games/1': { body: LINKED_AZUL },
     });
 
-    await fillField(SEARCH_LABEL, 'azul');
-    await screen.findByRole('button', { name: SEARCH_IN_BGG });
-    expect(fetchMock.mock.calls.some(([url]) => url.includes('/bgg/games'))).toBe(false);
-    await press(SEARCH_IN_BGG);
+    const searchField = await screen.findByLabelText(SEARCH_LABEL);
+    for (const value of ['az', 'azu', 'azul']) {
+      fireEvent.change(searchField, { target: { value } });
+    }
     await screen.findByRole('button', { name: 'Añadir Azul 2017' });
+    expect(countBggSearches(fetchMock)).toBe(1);
+    expect(screen.queryByRole('button', { name: ADD_BY_HAND })).toBeNull();
     expect(container.querySelector('img')).toHaveAttribute('src', AZUL.thumbnail_url);
     await press('Añadir Azul 2017');
 
@@ -96,7 +103,6 @@ describe('adding a game from BoardGameGeek', () => {
     openPage('/games/new', { 'POST /bgg/games': addGame, 'GET /games/1': { body: LINKED_AZUL } });
 
     await fillField(SEARCH_LABEL, 'azul');
-    await press(SEARCH_IN_BGG);
     await press('Añadir Azul 2017');
     await press(answer);
 
@@ -104,30 +110,81 @@ describe('adding a game from BoardGameGeek', () => {
     expect(addGame.mock.lastCall?.[0]).toMatchObject(decision);
   });
 
-  it('still adds by hand when BoardGameGeek fails or knows nothing', async () => {
+  it('only adds by hand when BoardGameGeek fails or knows nothing', async () => {
     const message = 'BoardGameGeek no responde. Puedes añadir el juego a mano.';
-    const { routes } = openPage('/games/new', {
+    const { routes, fetchMock } = openPage('/games/new', {
       'GET /bgg/games': { status: 503, body: { message, field_errors: {} } },
     });
 
     await fillField(SEARCH_LABEL, 'casero');
-    await press(SEARCH_IN_BGG);
     expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: ADD_BY_HAND })).toBeInTheDocument();
+    expect(countBggSearches(fetchMock)).toBe(1);
     routes['GET /bgg/games'] = { body: [] };
     await press('Reintentar');
 
     expect(await screen.findByText(/no tiene ningún juego llamado “casero”/)).toBeInTheDocument();
-    await press('Añadirlo a mano');
+    await press(ADD_BY_HAND);
     expect(screen.getByRole('textbox', { name: 'Nombre del juego' })).toHaveValue('casero');
   });
 
-  it('does not offer it without access to BoardGameGeek', async () => {
-    openPage('/games/new', { 'GET /bgg/availability': { body: { is_available: false } } });
+  it('does not search in BoardGameGeek without access to it', async () => {
+    const { fetchMock } = openPage('/games/new', {
+      'GET /bgg/availability': { body: { is_available: false } },
+    });
 
     await fillField(SEARCH_LABEL, 'azul');
 
-    expect(await screen.findByRole('button', { name: 'Añadirlo a mano' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: SEARCH_IN_BGG })).toBeNull();
+    expect(await screen.findByRole('button', { name: ADD_BY_HAND })).toBeInTheDocument();
+    expect(countBggSearches(fetchMock)).toBe(0);
+  });
+
+  it('waits for the second letter', async () => {
+    const { fetchMock } = openPage('/games/new', {});
+
+    await fillField(SEARCH_LABEL, ' g ');
+    expect(await screen.findByText('Escribe al menos 2 letras.')).toBeInTheDocument();
+    expect(countBggSearches(fetchMock)).toBe(0);
+    expect(screen.queryByRole('button', { name: ADD_BY_HAND })).toBeNull();
+
+    await fillField(SEARCH_LABEL, 'go');
+    expect(await screen.findByRole('button', { name: 'Añadir Azul 2017' })).toBeInTheDocument();
+  });
+
+  it('shows once a game that is already in the catalog', async () => {
+    const otherAzul = { ...AZUL, bgg_id: 5, name: 'Azul Duel', game_id: 9 };
+    openPage('/games/new', {
+      'GET /games': { body: { games: [buildGame()], has_more: false } },
+      'GET /bgg/games': { body: [{ ...AZUL, game_id: 1 }, otherAzul] },
+    });
+
+    await fillField(SEARCH_LABEL, 'azul');
+
+    expect(await screen.findByRole('button', { name: 'Añadir Azul Duel 2017' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Añadir Azul' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Añadir Azul 2017' })).toBeNull();
+  });
+
+  it('remembers what was added without asking BoardGameGeek again', async () => {
+    const { routes, fetchMock } = openPage('/games/new', {
+      'POST /bgg/games': { body: { game: LINKED_AZUL, similar_games: [] } },
+      'GET /games/1': { body: LINKED_AZUL },
+    });
+    await fillField(SEARCH_LABEL, 'azul');
+    await press('Añadir Azul 2017');
+    await findPageTitle('Azul');
+
+    routes['GET /games'] = {
+      body: { games: [buildGame({ is_in_collection: true })], has_more: false },
+    };
+    await userEvent.click(screen.getAllByRole('link', { name: 'Juegos' })[0] as HTMLElement);
+    await userEvent.click(await screen.findByRole('link', { name: 'Añadir' }));
+    await fillField(SEARCH_LABEL, 'azul');
+
+    expect(await screen.findByText('No hay más juegos con ese nombre.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Añadir Azul' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: ADD_BY_HAND })).toBeNull();
+    expect(countBggSearches(fetchMock)).toBe(1);
   });
 });
 

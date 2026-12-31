@@ -5,34 +5,49 @@ import Typography from '@mui/material/Typography';
 import { getErrorMessage } from '../../api/httpClient';
 import { EntityCard } from '../../components/EntityCard';
 import { QueryStateBoundary } from '../../components/QueryStateBoundary';
-import { ResponsiveGrid } from '../../components/ResponsiveGrid';
+import {
+  COVER_CARD_COLUMN_SPANS,
+  ResponsiveGrid,
+  type ColumnSpans,
+} from '../../components/ResponsiveGrid';
 import type { BggSearchItem } from './bggTypes';
 import { PoweredByBgg } from './PoweredByBgg';
-import { useBggSearch } from './useBgg';
+import type { useBggSearch } from './useBgg';
 
-type ColumnSpans = Parameters<typeof ResponsiveGrid>[0]['columnSpans'];
+function getEmptyText(items: readonly BggSearchItem[], searchedName: string): string {
+  return items.length === 0
+    ? `BoardGameGeek no tiene ningún juego llamado “${searchedName}”. Revisa cómo se escribe.`
+    : 'No hay más juegos con ese nombre.';
+}
 
 interface BggResultsProps {
+  searchQuery: ReturnType<typeof useBggSearch>;
   searchedName: string;
   chooseLabel: string;
   isSaving: boolean;
   columnSpans?: ColumnSpans;
+  /** Games of the catalog that are already on screen, to not show them twice. */
+  shownGameIds?: readonly number[];
   onChoose: (item: BggSearchItem) => void;
 }
 
 /** Games of BoardGameGeek with that name, to choose one. */
 export function BggResults({
+  searchQuery,
   searchedName,
   chooseLabel,
   isSaving,
-  columnSpans,
+  columnSpans = COVER_CARD_COLUMN_SPANS,
+  shownGameIds = [],
   onChoose,
 }: BggResultsProps) {
-  const searchQuery = useBggSearch(searchedName);
+  const newItems = searchQuery.data?.filter(
+    ({ game_id: gameId }) => gameId === null || !shownGameIds.includes(gameId),
+  );
 
   return (
     <QueryStateBoundary
-      query={searchQuery}
+      query={{ ...searchQuery, data: newItems }}
       loadingLabel="Buscando en BoardGameGeek"
       errorMessage={getErrorMessage(searchQuery.error)}
     >
@@ -40,15 +55,16 @@ export function BggResults({
         <Stack spacing={2}>
           {items.length === 0 ? (
             <Typography color="textSecondary">
-              BoardGameGeek no tiene ningún juego llamado “{searchedName}”. Revisa cómo se escribe.
+              {getEmptyText(searchQuery.data ?? [], searchedName)}
             </Typography>
           ) : (
-            <ResponsiveGrid {...(columnSpans ? { columnSpans } : {})}>
+            <ResponsiveGrid columnSpans={columnSpans}>
               {items.map((item) => (
                 <EntityCard
                   key={item.bgg_id}
                   title={item.name}
                   imageUrl={item.thumbnail_url}
+                  coverPosition="top"
                   subtitle={item.year_published === null ? null : String(item.year_published)}
                   details={item.is_expansion ? ['Expansión'] : []}
                   actions={

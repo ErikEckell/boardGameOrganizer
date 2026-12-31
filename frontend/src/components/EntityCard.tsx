@@ -11,6 +11,8 @@ import { Link } from 'react-router';
 import { CoverImage } from './CoverImage';
 
 const CARD_IMAGE_SIZE = 80;
+/** Fits in half of the smallest phone. */
+const TOP_IMAGE_SIZE = 104;
 /** So a long title never goes under the button of the corner. */
 const CORNER_ACTION_SPACE = 5;
 const SEPARATOR_SPACE = 1.75;
@@ -22,6 +24,8 @@ interface EntityCardProps {
   details?: readonly string[];
   /** Null draws a cover with the initials. Without it, the card has no cover. */
   imageUrl?: string | null;
+  /** On top, the card fits in half of a phone. */
+  coverPosition?: 'start' | 'top';
   /** Takes the place of the cover. */
   illustration?: ReactNode;
   /** Page that opens when the card is pressed. */
@@ -40,19 +44,41 @@ export function EntityCard({
   subtitle,
   details = [],
   imageUrl,
+  coverPosition = 'start',
   illustration,
   to,
   cornerAction,
   actions,
   children,
 }: EntityCardProps) {
+  const isCoverOnTop = coverPosition === 'top';
   const content = (
-    <CardContent sx={{ display: 'flex', gap: 2, minWidth: 0, width: '100%' }}>
+    <CardContent
+      sx={{
+        display: 'flex',
+        minWidth: 0,
+        width: '100%',
+        // The buttons of a row stay at the same height, even if a name is longer.
+        ...(isCoverOnTop
+          ? { flexDirection: 'column', alignItems: 'center', gap: 1, flexGrow: 1 }
+          : { gap: 2 }),
+      }}
+    >
       {illustration}
       {imageUrl === undefined ? null : (
-        <CoverImage name={title} imageUrl={imageUrl} size={CARD_IMAGE_SIZE} />
+        <CoverImage
+          name={title}
+          imageUrl={imageUrl}
+          size={isCoverOnTop ? TOP_IMAGE_SIZE : CARD_IMAGE_SIZE}
+        />
       )}
-      <Stack spacing={0.25} sx={{ minWidth: 0, flexGrow: 1, justifyContent: 'center' }}>
+      <Stack
+        spacing={0.25}
+        sx={{
+          minWidth: 0,
+          ...(isCoverOnTop ? { width: '100%' } : { flexGrow: 1, justifyContent: 'center' }),
+        }}
+      >
         <Typography
           component="h2"
           variant="h6"
@@ -110,7 +136,9 @@ export function EntityCard({
       {cornerAction ? (
         <Box sx={{ position: 'absolute', top: 4, right: 4 }}>{cornerAction}</Box>
       ) : null}
-      {actions ? <CardActions>{actions}</CardActions> : null}
+      {actions ? (
+        <CardActions sx={isCoverOnTop ? { '& > *': { flexGrow: 1 } } : {}}>{actions}</CardActions>
+      ) : null}
     </Card>
   );
 }
