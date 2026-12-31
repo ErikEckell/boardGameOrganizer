@@ -17,7 +17,7 @@ from app.crud.matches import (
 from app.crud.players import PlayerRow, list_available_player_rows, list_player_rows
 from app.models.match import Match, MatchExpansion, MatchParticipant, MatchSide
 from app.models.user import User
-from app.schemas.game import GamePage
+from app.schemas.game import GamePage, GameReference
 from app.schemas.match import (
     AvailablePlayer,
     MatchForm,
@@ -184,9 +184,8 @@ def build_match_summaries(
             for participant in side.participants
         },
     )
-    game_names = {
-        row.game.id: row.name
-        for row in list_game_rows_by_id(database_session, user.id, list(game_ids))
+    game_rows = {
+        row.game.id: row for row in list_game_rows_by_id(database_session, user.id, list(game_ids))
     }
     group_names = list_group_names(
         database_session, {match.group_id for match in matches if match.group_id is not None}
@@ -194,7 +193,11 @@ def build_match_summaries(
     return [
         MatchSummary(
             id=match.id,
-            game=NamedItem(id=match.game_id, name=game_names[match.game_id]),
+            game=GameReference(
+                id=match.game_id,
+                name=game_rows[match.game_id].name,
+                thumbnail_url=game_rows[match.game_id].game.thumbnail_url,
+            ),
             group=(
                 NamedItem(id=match.group_id, name=group_names[match.group_id])
                 if match.group_id is not None
@@ -221,7 +224,8 @@ def build_match_summaries(
             ],
             expansions=[
                 NamedItem(
-                    id=expansion.expansion_game_id, name=game_names[expansion.expansion_game_id]
+                    id=expansion.expansion_game_id,
+                    name=game_rows[expansion.expansion_game_id].name,
                 )
                 for expansion in match.expansions
             ],

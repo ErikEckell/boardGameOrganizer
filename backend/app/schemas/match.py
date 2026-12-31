@@ -9,7 +9,7 @@ from app.core.enums import MatchMode
 from app.models.match import MAXIMUM_NOTES_LENGTH, MAXIMUM_SIDE_NAME_LENGTH
 from app.models.user import MAXIMUM_GUEST_NAME_LENGTH
 from app.schemas.authentication import MAXIMUM_TOKEN_LENGTH
-from app.schemas.game import MAXIMUM_ID, PlayingMinutes
+from app.schemas.game import MAXIMUM_ID, GameReference, PlayingMinutes
 
 EARLIEST_MATCH_DATE = date(1900, 1, 1)
 MAXIMUM_SIDES = 100
@@ -87,7 +87,7 @@ class NamedItem(BaseModel):
 
 class MatchSummary(BaseModel):
     id: int
-    game: NamedItem
+    game: GameReference
     group: NamedItem | None
     played_on: date
     duration_minutes: int | None

@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router';
 import { getErrorMessage } from '../api/httpClient';
 import { CoverImage } from '../components/CoverImage';
 import { EmptyState } from '../components/EmptyState';
+import { EntityCard } from '../components/EntityCard';
 import { MeepleRow } from '../components/MeepleRow';
 import { PageContainer } from '../components/PageContainer';
 import { PageSection } from '../components/PageSection';
@@ -14,7 +15,6 @@ import { RankedList } from '../components/RankedList';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SelectField } from '../components/SelectField';
 import { StatTile } from '../components/StatTile';
-import { TextLink } from '../components/TextLink';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { getGamePath } from '../features/games/gameLinks';
 import { Achievements } from '../features/statistics/Achievements';
@@ -84,7 +84,9 @@ function StatisticsDetails({ statistics }: { statistics: PersonalStatistics }) {
             detail: `Ganaste ${String(win_count)}`,
             value: formatMatchCount(match_count),
             to: getGamePath(game.id),
-            illustration: <CoverImage name={game.name} imageUrl={null} size={COVER_SIZE} />,
+            illustration: (
+              <CoverImage name={game.name} imageUrl={game.thumbnail_url} size={COVER_SIZE} />
+            ),
           }))}
         />
       </PageSection>
@@ -110,10 +112,8 @@ function StatisticsDetails({ statistics }: { statistics: PersonalStatistics }) {
               : `Tienes ${String(unplayedGames.length)} juegos que aún no has jugado.`}
           </Typography>
           <ResponsiveGrid>
-            {unplayedGames.slice(0, VISIBLE_UNPLAYED_GAMES).map(({ id, name }) => (
-              <TextLink key={id} to={getGamePath(id)}>
-                {name}
-              </TextLink>
+            {unplayedGames.slice(0, VISIBLE_UNPLAYED_GAMES).map(({ id, name, thumbnail_url }) => (
+              <EntityCard key={id} title={name} imageUrl={thumbnail_url} to={getGamePath(id)} />
             ))}
           </ResponsiveGrid>
         </PageSection>

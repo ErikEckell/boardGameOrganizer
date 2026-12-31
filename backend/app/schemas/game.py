@@ -30,6 +30,14 @@ PlayerCount = Annotated[int, Field(ge=1, le=MAXIMUM_PLAYERS)]
 PlayingMinutes = Annotated[int, Field(ge=1, le=MAXIMUM_PLAYING_MINUTES)]
 
 
+class GameReference(BaseModel):
+    """What is needed to name a game and show its cover."""
+
+    id: int
+    name: str
+    thumbnail_url: str | None
+
+
 class GameSummary(BaseModel):
     id: int
     name: str

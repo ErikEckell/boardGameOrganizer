@@ -8,7 +8,8 @@ from app.models.review import (
     MAXIMUM_REVIEW_RATING,
     MINIMUM_REVIEW_RATING,
 )
-from app.schemas.match import NamedItem, turn_blank_into_none
+from app.schemas.game import GameReference
+from app.schemas.match import turn_blank_into_none
 
 
 class ReviewForm(BaseModel):
@@ -42,6 +43,6 @@ class GameReviews(BaseModel):
 class RankedGame(BaseModel):
     position: int
     """Games with the same rating share it."""
-    game: NamedItem
+    game: GameReference
     average_rating: float
     review_count: int

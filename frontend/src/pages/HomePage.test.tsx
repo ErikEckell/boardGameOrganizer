@@ -28,7 +28,7 @@ describe('HomePage', () => {
       'GET /matches': {
         body: {
           matches: [1, 2, 3, 4].map((id) =>
-            buildMatch({ id, game: { id, name: `Juego ${String(id)}` } }),
+            buildMatch({ id, game: { id, name: `Juego ${String(id)}`, thumbnail_url: null } }),
           ),
           has_more: false,
         },

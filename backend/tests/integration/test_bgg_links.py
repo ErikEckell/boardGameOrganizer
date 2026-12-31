@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 from app.core.clock import get_current_time
 from app.core.config import get_settings
 from app.core.enums import BggLinkStatus, GameList
-from app.integrations.bgg.parser import BggMechanic
+from app.integrations.bgg.client import BggUnavailableError
+from app.integrations.bgg.parser import BggGame, BggMechanic
 from app.models.bgg_link import BggCandidate, BggPendingLink
 from app.models.game import Game, GameName
 from app.routers.dependencies import get_bgg_client
@@ -25,6 +26,7 @@ from tests.integration.helpers import (
     insert_list_entries,
     list_game_names,
 )
+from tests.integration.test_matches import build_side, save_match
 
 AZUL_ID = 230802
 AZUL = build_bgg_game(
@@ -237,6 +239,53 @@ def test_daily_task_asks_when_it_is_not_sure(
     assert ana.get("/api/bgg/confirmations").json()["questions"] == []
     assert database_session.scalars(select(BggCandidate)).all() == []
     assert run_daily_task(database_session, bgg) == PendingLinksReport()
+
+
+def test_daily_task_uses_the_year_when_the_name_repeats(
+    ana: Member, bgg: FakeBggClient, database_session: Session
+) -> None:
+    decrypto = add_by_hand(ana, "Decrypto", year_published=2018)
+    bgg.games[3] = build_bgg_game(3, "Decrypto", year_published=1974)
+    bgg.games[4] = build_bgg_game(4, "Decrypto", year_published=2018)
+
+    assert run_daily_task(database_session, bgg).linked == 1
+    assert ana.get(f"/api/games/{decrypto}").json()["bgg_id"] == bgg.games[4].bgg_id
+
+
+def test_search_shows_covers_and_works_without_them(
+    ana: Member, bgg: FakeBggClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bgg.games[3] = build_bgg_game(3, "Azul Duel")
+
+    def read_covers() -> list[tuple[str, str | None]]:
+        results = ana.get("/api/bgg/games", params={"search": "azul"}).json()
+        return [(result["name"], result["thumbnail_url"]) for result in results]
+
+    assert read_covers() == [("Azul", AZUL.thumbnail_url), ("Azul Duel", None)]
+
+    def fail(_bgg_ids: object) -> list[BggGame]:
+        raise BggUnavailableError
+
+    monkeypatch.setattr(bgg, "get_games", fail)
+    assert read_covers() == [("Azul", None), ("Azul Duel", None)]
+
+
+def test_cover_appears_wherever_the_game_is_named(ana: Member, bgg: FakeBggClient) -> None:
+    azul = add_from_bgg(ana)["game"]["id"]
+    homemade = add_by_hand(ana, "Casero")
+    unplayed = ana.get("/api/statistics").json()["unplayed_games"]
+    for game_id in (azul, homemade):
+        ana.put(f"/api/games/{game_id}/review", json={"rating": 8})
+        save_match(ana, game_id, build_side(ana.player_id, is_winner=True))
+
+    covers = {azul: AZUL.thumbnail_url, homemade: None}
+    matches = ana.get("/api/matches").json()["matches"]
+    ranking = ana.get("/api/rankings/personal").json()
+    played = ana.get("/api/statistics").json()["most_played_games"]
+
+    assert {game["id"]: game["thumbnail_url"] for game in unplayed} == covers
+    for items in (matches, ranking, played):
+        assert {item["game"]["id"]: item["game"]["thumbnail_url"] for item in items} == covers
 
 
 def test_daily_task_asks_when_the_game_is_already_in_the_catalog(

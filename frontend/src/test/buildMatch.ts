@@ -20,7 +20,7 @@ export function buildAvailablePlayer(
 export function buildMatch(changes: Partial<MatchSummary> = {}): MatchSummary {
   return {
     id: 5,
-    game: { id: 1, name: 'Azul' },
+    game: { id: 1, name: 'Azul', thumbnail_url: null },
     group: null,
     played_on: '2026-12-01',
     duration_minutes: null,

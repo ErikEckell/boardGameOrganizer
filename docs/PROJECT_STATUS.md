@@ -47,16 +47,16 @@ Se actualiza en cada PR.
 - Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
-- Datos de BGG: búsqueda, portada, descripción, mecánicas, dificultad y nota media. Está hecho y probado con respuestas de ejemplo, y apagado hasta tener el token.
+- Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
 - Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
-- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
+- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico, usa el año si el nombre se repite y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
 
 ### Fase 3: grupos
 
 - Grupos con un administrador. Si sale, el puesto pasa a quien lleva más tiempo, y un grupo vacío desaparece.
 - Invitación con un enlace que dura 7 días y se puede anular, para compartir o enviar por correo.
 - Lista del grupo: cada juego aparece una vez, con quiénes lo tienen. Igual con los deseos, y avisa si alguien ya tiene el juego.
-- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo y el modo, o uno al azar. La dificultad se añadirá con los datos de BGG.
+- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo, el modo y la dificultad, o uno al azar. Fácil es menos de 2 sobre 5 en BGG, media de 2 a 3 y difícil desde 3. Lo que no se sabe nunca descarta un juego.
 
 ### Fase 4: partidas
 
@@ -93,7 +93,7 @@ Se actualiza en cada PR.
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
-| Token de BGG | Pendiente | `BGG_API_TOKEN` |
+| Token de BGG | Hecho en local. Falta en Vercel producción | `BGG_TOKEN` |
 | Tarea diaria de BGG | Hecho en Vercel producción. Trabaja cuando exista el token | `CRON_SECRET` |
 | Gmail | Hecho en Vercel producción | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
@@ -122,7 +122,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 1. Entrar en `https://boardgamegeek.com/applications` y crear una aplicación **no comercial**.
 2. Esperar la aprobación.
 3. Pulsar **Tokens** junto a la aplicación y crear uno.
-4. Guardarlo como `BGG_API_TOKEN` en `backend/.env` y en Vercel. Nunca en el repo.
+4. Guardarlo como `BGG_TOKEN` en `backend/.env` y en Vercel. Nunca en el repo.
 5. Leer los términos vigentes: guardar datos, límites de consultas y logo "Powered by BGG".
 
 ### Gmail
@@ -135,7 +135,7 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 ## Pendiente de desarrollar
 
-- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto), añadir la dificultad a ¿Qué jugamos hoy? y mostrar la portada también en partidas, rankings y estadísticas, donde ahora salen las iniciales
+- **Logo oficial "Powered by BGG":** ahora es un enlace de texto. BGG no deja descargarlo de forma automática: hay que bajarlo de su página de términos de la API
 
 Para más adelante:
 
@@ -150,6 +150,7 @@ Para más adelante:
 ## Problemas conocidos
 
 - BGG busca por fragmentos del nombre. Si se escribe mal ("Asul"), no encuentra nada, y la app pide revisar cómo se escribe.
+- La tarea diaria completa unos 4 juegos por ejecución, porque espera 5 segundos entre consultas a BGG. El resto queda para el día siguiente.
 - La tarea diaria solo corre en producción, así que falta comprobarla después de publicar.
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
 - Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.

@@ -48,6 +48,7 @@ export function BggResults({
                 <EntityCard
                   key={item.bgg_id}
                   title={item.name}
+                  imageUrl={item.thumbnail_url}
                   subtitle={item.year_published === null ? null : String(item.year_published)}
                   details={item.is_expansion ? ['Expansión'] : []}
                   actions={

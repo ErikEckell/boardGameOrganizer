@@ -126,7 +126,7 @@ function MatchDetails({ match }: { match: MatchSummary }) {
   return (
     <>
       <Stack direction="row" spacing={2} sx={{ marginBottom: 3 }}>
-        <CoverImage name={match.game.name} imageUrl={null} size={COVER_SIZE} />
+        <CoverImage name={match.game.name} imageUrl={match.game.thumbnail_url} size={COVER_SIZE} />
         <Box sx={{ minWidth: 0 }}>
           <FactList facts={listFacts(match)} />
           <TextLink to={getGamePath(match.game.id)}>Ver el juego</TextLink>

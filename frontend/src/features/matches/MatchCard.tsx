@@ -2,7 +2,8 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { DateBlock } from '../../components/DateBlock';
+import { CoverImage } from '../../components/CoverImage';
+import { DATE_BLOCK_SIZE, DateBlock } from '../../components/DateBlock';
 import { EntityCard } from '../../components/EntityCard';
 import { MeepleRow } from '../../components/MeepleRow';
 import { getPieceColor } from '../../theme/pieceColors';
@@ -19,11 +20,18 @@ export function MatchCard({ match }: { match: MatchSummary }) {
     <EntityCard
       title={match.game.name}
       illustration={
-        <DateBlock
-          date={parseMatchDate(match.played_on)}
-          label={formatMatchDate(match.played_on)}
-          isHighlighted={match.is_won === true}
-        />
+        <Stack spacing={1} sx={{ flexShrink: 0 }}>
+          <CoverImage
+            name={match.game.name}
+            imageUrl={match.game.thumbnail_url}
+            size={DATE_BLOCK_SIZE}
+          />
+          <DateBlock
+            date={parseMatchDate(match.played_on)}
+            label={formatMatchDate(match.played_on)}
+            isHighlighted={match.is_won === true}
+          />
+        </Stack>
       }
       to={getMatchPath(match.id)}
     >
