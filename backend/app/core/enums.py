@@ -13,6 +13,12 @@ class GameNameKind(StrEnum):
     MISSPELLING = "misspelling"
 
 
+class EmailDelivery(StrEnum):
+    DISABLED = "disabled"
+    CONSOLE = "console"
+    SMTP = "smtp"
+
+
 class EmailActionPurpose(StrEnum):
     PASSWORD_RESET = "password_reset"
 

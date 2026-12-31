@@ -3,14 +3,18 @@ from fastapi import APIRouter, Response, status
 from app.models.user import User
 from app.routers.dependencies import (
     SESSION_COOKIE_NAME,
+    AppSettings,
     ClientAddress,
     DatabaseSession,
+    EmailSenderInUse,
     LoggedInUser,
     SessionToken,
 )
 from app.schemas.authentication import (
     CurrentUser,
+    EmailForm,
     LoginForm,
+    PasswordResetForm,
     ProfileForm,
     RegistrationForm,
     Username,
@@ -22,6 +26,8 @@ from app.services.authentication import (
     end_login_session,
     is_username_available,
     register_user,
+    request_password_reset,
+    reset_password,
     start_login_session,
     update_profile,
 )
@@ -91,3 +97,25 @@ def edit_profile(
 @router.get("/username-availability")
 def check_username(username: Username, database_session: DatabaseSession) -> UsernameAvailability:
     return UsernameAvailability(is_available=is_username_available(database_session, username))
+
+
+@router.post("/password-reset-requests", status_code=status.HTTP_202_ACCEPTED)
+def ask_for_password_reset(
+    form: EmailForm,
+    database_session: DatabaseSession,
+    client_address: ClientAddress,
+    email_sender: EmailSenderInUse,
+    settings: AppSettings,
+) -> None:
+    request_password_reset(
+        database_session, form.email, client_address, email_sender, settings.app_base_url
+    )
+
+
+@router.post("/password-resets")
+def choose_new_password(
+    password_reset: PasswordResetForm, response: Response, database_session: DatabaseSession
+) -> CurrentUser:
+    user = reset_password(database_session, password_reset)
+    set_session_cookie(response, start_login_session(database_session, user))
+    return build_current_user(user)
