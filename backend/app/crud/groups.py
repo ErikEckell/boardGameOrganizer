@@ -68,6 +68,15 @@ def list_member_ids(database_session: Session, group_id: int) -> Sequence[int]:
     ).all()
 
 
+def list_ids_of_people_in_shared_groups(database_session: Session, user_id: int) -> set[int]:
+    """Always includes the person, even without groups."""
+    own_group_ids = select(GroupMember.group_id).where(GroupMember.user_id == user_id)
+    people_ids = database_session.scalars(
+        select(GroupMember.user_id).where(GroupMember.group_id.in_(own_group_ids))
+    )
+    return {user_id, *people_ids}
+
+
 def add_group(database_session: Session, name: str, owner_id: int) -> Group:
     group = Group(name=name)
     database_session.add(group)

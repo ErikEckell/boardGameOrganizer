@@ -23,6 +23,8 @@ import { getEditGamePath } from '../features/games/gameLinks';
 import type { GameDetails, GameList } from '../features/games/gameTypes';
 import { useChangeGameList } from '../features/games/useGameMutations';
 import { useGame } from '../features/games/useGames';
+import { getRecordGameMatchPath } from '../features/matches/matchLinks';
+import { MatchList } from '../features/matches/MatchList';
 import { useNumericParameter } from '../routes/useNumericParameter';
 
 interface ListOption {
@@ -138,6 +140,28 @@ export function GameDetailsPage() {
                     <GameCard key={expansion.id} game={expansion} />
                   ))}
                 </ResponsiveGrid>
+              </PageSection>
+            ) : null}
+            {user ? (
+              <PageSection title="Partidas">
+                {loadedGame.is_in_collection ? (
+                  <Button
+                    component={Link}
+                    to={getRecordGameMatchPath(gameId)}
+                    variant="outlined"
+                    color="secondary"
+                  >
+                    Registrar partida
+                  </Button>
+                ) : null}
+                <MatchList
+                  filters={{ gameId }}
+                  emptyState={
+                    <Typography color="textSecondary">
+                      Aún no hay partidas de este juego.
+                    </Typography>
+                  }
+                />
               </PageSection>
             ) : null}
           </>

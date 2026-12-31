@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { getErrorMessage } from '../api/httpClient';
+import { EmptyState } from '../components/EmptyState';
 import { OptionToggle } from '../components/OptionToggle';
 import { PageContainer } from '../components/PageContainer';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
@@ -13,12 +14,15 @@ import { getGroupSuggestionsPath } from '../features/groups/groupLinks';
 import { GroupPeople } from '../features/groups/GroupPeople';
 import { InviteDialog } from '../features/groups/InviteDialog';
 import { useGroup } from '../features/groups/useGroups';
+import { getRecordGroupMatchPath } from '../features/matches/matchLinks';
+import { MatchList } from '../features/matches/MatchList';
 import { useNumericParameter } from '../routes/useNumericParameter';
 
 const VIEW_PARAMETER = 'view';
 const GROUP_VIEWS = [
   { value: 'collection', label: 'Juegos' },
   { value: 'wishlist', label: 'Deseos' },
+  { value: 'matches', label: 'Partidas' },
   { value: 'people', label: 'Personas' },
 ] as const;
 
@@ -70,7 +74,29 @@ export function GroupPage() {
             {view === 'people' && user ? (
               <GroupPeople group={group} currentUserId={user.id} />
             ) : null}
-            {view === 'people' ? null : <GroupGames key={view} groupId={groupId} gameList={view} />}
+            {view === 'matches' ? (
+              <MatchList
+                filters={{ groupId }}
+                emptyState={
+                  <EmptyState
+                    title="Aún no hay partidas en el grupo"
+                    description="Las verán todos sus miembros."
+                    action={
+                      <Button
+                        component={Link}
+                        to={getRecordGroupMatchPath(groupId)}
+                        variant="contained"
+                      >
+                        Registrar partida
+                      </Button>
+                    }
+                  />
+                }
+              />
+            ) : null}
+            {view === 'collection' || view === 'wishlist' ? (
+              <GroupGames key={view} groupId={groupId} gameList={view} />
+            ) : null}
             {isInviting ? (
               <InviteDialog
                 group={group}

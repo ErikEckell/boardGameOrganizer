@@ -40,6 +40,7 @@ class Member(TestClient):
     """The browser of a person who has already logged in."""
 
     user_id: int
+    player_id: int
 
 
 MemberFactory = Callable[[str], Member]
@@ -133,9 +134,11 @@ def database_session(database_connection: Connection) -> Iterator[Session]:
 @pytest.fixture
 def application(database_session: Session) -> FastAPI:
     def provide_database_session() -> Iterator[Session]:
-        yield database_session
-        # As in the real app, what a request did not commit is lost.
-        database_session.rollback()
+        try:
+            yield database_session
+        finally:
+            # As in the real app, what a request did not commit is lost, even if it failed.
+            database_session.rollback()
 
     test_application = create_app()
     test_application.dependency_overrides[get_database_session] = provide_database_session
@@ -193,6 +196,7 @@ def create_member(application: FastAPI, database_session: Session) -> MemberFact
         member = Member(application, base_url=TEST_SERVER_URL)
         member.cookies.set(SESSION_COOKIE_NAME, session_token)
         member.user_id = user.id
+        member.player_id = user.player_id
         return member
 
     return create

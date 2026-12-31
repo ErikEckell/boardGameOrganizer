@@ -12,7 +12,7 @@ import { PageSection } from '../components/PageSection';
 import { QueryStateBoundary } from '../components/QueryStateBoundary';
 import { ResponsiveGrid } from '../components/ResponsiveGrid';
 import { SelectField } from '../components/SelectField';
-import { MATCH_MODE_LABELS } from '../features/games/formatGameDetails';
+import { MATCH_MODE_OPTIONS } from '../features/games/formatGameDetails';
 import { GameCard } from '../features/games/GameCard';
 import type { MatchMode } from '../features/games/gameTypes';
 import { formatGameOwners } from '../features/groups/formatGroup';
@@ -27,9 +27,7 @@ const HALF_WIDTH_COLUMNS = 6;
 
 const MODE_OPTIONS: readonly { value: MatchMode | 'any'; label: string }[] = [
   { value: 'any', label: 'De cualquier forma' },
-  { value: 'competitive', label: MATCH_MODE_LABELS.competitive },
-  { value: 'cooperative', label: MATCH_MODE_LABELS.cooperative },
-  { value: 'team_based', label: MATCH_MODE_LABELS.team_based },
+  ...MATCH_MODE_OPTIONS,
 ];
 
 /** Zero cannot be right, so it counts as not filled in. */

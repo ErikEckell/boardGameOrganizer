@@ -4,7 +4,12 @@ export const ROUTE_PATHS = {
   addGame: '/games/new',
   gameDetails: '/games/:gameId',
   editGame: '/games/:gameId/edit',
+  matches: '/matches',
   recordMatch: '/matches/new',
+  matchDetails: '/matches/:matchId',
+  editMatch: '/matches/:matchId/edit',
+  /** The backend writes this path in the emails it sends. */
+  guestInvitation: '/guest-invitation',
   groups: '/groups',
   groupDetails: '/groups/:groupId',
   /** The backend writes this path in the emails it sends. */

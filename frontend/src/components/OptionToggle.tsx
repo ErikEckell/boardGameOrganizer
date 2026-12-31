@@ -30,7 +30,11 @@ export function OptionToggle<Value extends string>({
       }}
     >
       {options.map((option) => (
-        <ToggleButton key={option.value} value={option.value} sx={{ textTransform: 'none' }}>
+        <ToggleButton
+          key={option.value}
+          value={option.value}
+          sx={{ textTransform: 'none', paddingX: 0.5 }}
+        >
           {option.label}
         </ToggleButton>
       ))}

@@ -6,11 +6,9 @@ import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { Form } from '../../components/Form';
-import { FormTextField } from '../../components/FormTextField';
+import { EmailInvitationForm } from '../../components/EmailInvitationForm';
 import { QueryStateBoundary } from '../../components/QueryStateBoundary';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
-import { useFormFields } from '../../hooks/useFormFields';
 import { getJoinGroupUrl } from './groupLinks';
 import type { GroupDetails } from './groupTypes';
 import {
@@ -66,27 +64,6 @@ function ShareLink({ group, inviteUrl }: { group: GroupDetails; inviteUrl: strin
   );
 }
 
-function EmailInvitation({ groupId }: { groupId: number }) {
-  const sendInvitation = useSendGroupInvitation(groupId);
-  const { values, getFieldProps } = useFormFields({ email: '' }, sendInvitation.error);
-
-  return (
-    <Form
-      submitLabel={sendInvitation.isError ? 'Reenviar' : 'Enviar por correo'}
-      isSubmitting={sendInvitation.isPending}
-      error={sendInvitation.error}
-      onSubmit={() => {
-        sendInvitation.mutate(values.email);
-      }}
-    >
-      <FormTextField {...getFieldProps('email')} label="Correo" type="email" />
-      {sendInvitation.isSuccess ? (
-        <Alert severity="success">Enviamos la invitación a {sendInvitation.variables}.</Alert>
-      ) : null}
-    </Form>
-  );
-}
-
 interface InviteDialogProps {
   group: GroupDetails;
   onClose: () => void;
@@ -98,6 +75,7 @@ export function InviteDialog({ group, onClose }: InviteDialogProps) {
     queryFn: () => requestInviteLink(group.id),
   });
   const cancelLink = useCancelInviteLink(group.id);
+  const emailInvitation = useSendGroupInvitation(group.id);
 
   return (
     <ResponsiveDialog title="Invitar al grupo" isOpen onClose={onClose}>
@@ -112,7 +90,7 @@ export function InviteDialog({ group, onClose }: InviteDialogProps) {
         <Typography component="h3" variant="subtitle1">
           O envíalo por correo
         </Typography>
-        <EmailInvitation groupId={group.id} />
+        <EmailInvitationForm invitation={emailInvitation} />
         {group.role === 'owner' ? (
           <Button
             color="secondary"

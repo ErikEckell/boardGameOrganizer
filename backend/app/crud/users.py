@@ -19,3 +19,7 @@ def add_user(database_session: Session, username: str, email: str, password_hash
     database_session.add(user)
     database_session.flush()
     return user
+
+
+def find_user_by_id(database_session: Session, user_id: int) -> User | None:
+    return database_session.get(User, user_id)

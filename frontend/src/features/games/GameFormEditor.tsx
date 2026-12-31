@@ -7,7 +7,7 @@ import { FormTextField } from '../../components/FormTextField';
 import { NumberField, parseOptionalNumber } from '../../components/NumberField';
 import { OptionToggle } from '../../components/OptionToggle';
 import { useFormFields } from '../../hooks/useFormFields';
-import { MATCH_MODE_LABELS } from './formatGameDetails';
+import { MATCH_MODE_OPTIONS } from './formatGameDetails';
 import { GamePicker, type PickedGame } from './GamePicker';
 import type { GameDetails, GameForm, MatchMode } from './gameTypes';
 
@@ -15,12 +15,6 @@ const PLAYERS_DIGITS = 3;
 const MINUTES_DIGITS = 4;
 const YEAR_DIGITS = 4;
 const HALF_WIDTH_COLUMNS = 6;
-
-const MATCH_MODES: readonly { value: MatchMode; label: string }[] = [
-  { value: 'competitive', label: MATCH_MODE_LABELS.competitive },
-  { value: 'cooperative', label: MATCH_MODE_LABELS.cooperative },
-  { value: 'team_based', label: MATCH_MODE_LABELS.team_based },
-];
 
 interface GameFormEditorProps {
   /** A game to edit, or only the name of a new one. */
@@ -85,7 +79,7 @@ export function GameFormEditor({
       />
       <OptionToggle
         label="Cómo se juega"
-        options={MATCH_MODES}
+        options={MATCH_MODE_OPTIONS}
         value={matchMode}
         onChange={setMatchMode}
       />

@@ -6,6 +6,12 @@ export const MATCH_MODE_LABELS: Record<MatchMode, string> = {
   team_based: 'Por equipos',
 };
 
+export const MATCH_MODE_OPTIONS: readonly { value: MatchMode; label: string }[] = [
+  { value: 'competitive', label: MATCH_MODE_LABELS.competitive },
+  { value: 'cooperative', label: MATCH_MODE_LABELS.cooperative },
+  { value: 'team_based', label: MATCH_MODE_LABELS.team_based },
+];
+
 /** Returns null when nothing is known, so the caller can leave the detail out. */
 export function formatRange(
   minimum: number | null,

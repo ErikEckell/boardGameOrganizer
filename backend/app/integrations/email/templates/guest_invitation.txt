@@ -1,0 +1,11 @@
+Asunto: $inviter guardó tus partidas en Meeplario
+
+Hola, $guest_name:
+
+$inviter anotó en Meeplario partidas de juegos de mesa en las que participaste.
+
+Abre este enlace para crear tu cuenta, o entrar en ella, y ver esas partidas con tus resultados. Sirve una sola vez, durante 30 días:
+
+$invite_link
+
+Si no conoces a esta persona, ignora este correo.
