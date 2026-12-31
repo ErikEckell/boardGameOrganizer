@@ -7,6 +7,7 @@ from app.services.bgg_matching import (
     can_be_same_players,
     find_identical_results,
     find_similar_results,
+    prefer_same_year,
 )
 from tests.bgg_examples import build_bgg_game
 
@@ -44,6 +45,28 @@ def test_identical_names(written_name: str, bgg_name: str, is_identical: bool) -
 )
 def test_similar_names(written_name: str, bgg_name: str, is_similar: bool) -> None:
     assert bool(find_similar_results(written_name, build_results(bgg_name))) is is_similar
+
+
+@pytest.mark.parametrize(
+    ("written_year", "years", "expected_ids"),
+    [
+        (2018, (1974, 2018), [2]),
+        (None, (1974, 2018), [1, 2]),
+        (None, (1974, None), [1, 2]),
+        (2000, (1974, 2018), [1, 2]),
+        (2018, (2018, 2018), [1, 2]),
+        (2018, (), []),
+    ],
+)
+def test_the_year_tells_apart_games_with_the_same_name(
+    written_year: int | None, years: tuple[int | None, ...], expected_ids: list[int]
+) -> None:
+    results = [
+        BggSearchResult(bgg_id=position, name="Decrypto", year_published=year, is_expansion=False)
+        for position, year in enumerate(years, start=1)
+    ]
+
+    assert [result.bgg_id for result in prefer_same_year(written_year, results)] == expected_ids
 
 
 def test_most_similar_names_come_first() -> None:
