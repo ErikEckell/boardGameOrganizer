@@ -10,7 +10,7 @@ Este archivo se actualiza cada vez que se acuerda una regla nueva.
 - `develop` reúne lo terminado.
 - Cada implementación sale de `develop` en su propia rama: `feature/game-catalog`, `fix/duplicate-names`, `chore/eslint-setup`.
 - Recorrido: rama → PR a `develop` → PR de `develop` a `main` cuando se quiera publicar.
-- Los merges los hace Erik.
+- Los merges los hace el asistente, solo con todas las comprobaciones en verde. Antes de publicar en `main` se ejecutan las migraciones pendientes en producción.
 
 ## Commits y PR
 

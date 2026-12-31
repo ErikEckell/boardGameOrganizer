@@ -13,6 +13,7 @@ Se actualiza en cada PR.
 - Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
 - Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
 - Pantalla de página no encontrada.
+- Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
 
 ## Pendiente de configurar
@@ -20,8 +21,8 @@ Se actualiza en cada PR.
 | Qué | Estado | Variables |
 |---|---|---|
 | Neon para desarrollo y tests | Hecho | `DATABASE_URL`, `TEST_DATABASE_URL` |
-| Neon para producción | Pendiente | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
-| Proyecto en Vercel | Pendiente | |
+| Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
+| Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
 | Gmail | Pendiente | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
@@ -33,7 +34,7 @@ Proyecto `board-game-organizer`, en São Paulo, con tres ramas:
 - `develop`: la app en local y en las previews de Vercel.
 - `test`: solo tests, que crean y borran datos.
 
-Antes de publicar hay que cambiar la contraseña de la rama `main`: las ramas `develop` y `test` se crearon a partir de ella y pueden compartirla.
+La rama `main` tiene una contraseña distinta de las otras dos.
 
 ### CSV de BGG
 
@@ -61,7 +62,7 @@ Sirve para buscar juegos sin depender de la API. Los datos que faltan necesitan 
 
 ## Pendiente de desarrollar
 
-- **Fase 0:** integración continua y primer deploy.
+- **Fase 0:** integración continua.
 - **Fase 1:** registro con nombre de usuario, login, perfil y recuperación de contraseña.
 - **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
 - **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
@@ -82,4 +83,4 @@ Para más adelante:
 ## Problemas conocidos
 
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
-- Falta comprobar que Vercel abra directamente las rutas internas del frontend. Se verá en el primer deploy.
+- Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.
