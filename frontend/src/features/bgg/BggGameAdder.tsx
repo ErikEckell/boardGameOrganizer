@@ -4,54 +4,50 @@ import { useState } from 'react';
 
 import { getErrorMessage } from '../../api/httpClient';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
-import type { GameDetails, GameList, GameSummary } from '../games/gameTypes';
+import type { TargetList } from '../games/gameLists';
+import type { GameDetails, GameSummary } from '../games/gameTypes';
 import { SimilarGamesList } from '../games/SimilarGamesList';
-import { BggResults } from './BggResults';
+import { TargetListButtons } from '../games/TargetListButtons';
+import { BggResults, getFullName } from './BggResults';
 import type { BggSearchItem, NewBggGameForm } from './bggTypes';
 import { useAddBggGame, type BggSearch } from './useBgg';
 
 interface BggGameAdderProps {
   search: BggSearch;
   searchedName: string;
-  gameList: GameList;
   shownGameIds: readonly number[];
   onAdded: (game: GameDetails) => void;
 }
 
 interface SimilarGames {
   item: BggSearchItem;
+  targetList: TargetList;
   games: readonly GameSummary[];
 }
 
 type Decision = Pick<NewBggGameForm, 'same_game_id' | 'is_different_confirmed'>;
 
 /** Adds a game of BoardGameGeek. If it could already be in the catalog, it asks first. */
-export function BggGameAdder({
-  search,
-  searchedName,
-  gameList,
-  shownGameIds,
-  onAdded,
-}: BggGameAdderProps) {
+export function BggGameAdder({ search, searchedName, shownGameIds, onAdded }: BggGameAdderProps) {
   const addGame = useAddBggGame();
   const [similarGames, setSimilarGames] = useState<SimilarGames | null>(null);
   const errorAlert = addGame.isError ? (
     <Alert severity="error">{getErrorMessage(addGame.error)}</Alert>
   ) : null;
 
-  function saveGame(item: BggSearchItem, decision: Partial<Decision> = {}) {
+  function saveGame(item: BggSearchItem, targetList: TargetList, decision: Partial<Decision> = {}) {
     addGame.mutate(
       {
         bgg_id: item.bgg_id,
         searched_name: item.name,
-        game_list: gameList,
+        game_list: targetList,
         is_different_confirmed: false,
         ...decision,
       },
       {
         onSuccess: ({ game, similar_games: games }) => {
           if (game === null) {
-            setSimilarGames({ item, games });
+            setSimilarGames({ item, targetList, games });
           } else {
             onAdded(game);
           }
@@ -66,12 +62,16 @@ export function BggGameAdder({
       <BggResults
         search={search}
         searchedName={searchedName}
-        chooseLabel="Añadir"
         shownGameIds={shownGameIds}
-        isSaving={addGame.isPending}
-        onChoose={(item) => {
-          saveGame(item);
-        }}
+        renderActions={(item) => (
+          <TargetListButtons
+            gameName={getFullName(item)}
+            isSaving={addGame.isPending}
+            onChoose={(targetList) => {
+              saveGame(item, targetList);
+            }}
+          />
+        )}
       />
       {similarGames ? (
         <ResponsiveDialog
@@ -89,10 +89,12 @@ export function BggGameAdder({
               similarGames={similarGames.games}
               isSaving={addGame.isPending}
               onSameGame={({ id }) => {
-                saveGame(similarGames.item, { same_game_id: id });
+                saveGame(similarGames.item, similarGames.targetList, { same_game_id: id });
               }}
               onDifferentGame={() => {
-                saveGame(similarGames.item, { is_different_confirmed: true });
+                saveGame(similarGames.item, similarGames.targetList, {
+                  is_different_confirmed: true,
+                });
               }}
             />
           </Stack>

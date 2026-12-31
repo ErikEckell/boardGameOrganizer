@@ -39,6 +39,20 @@ test('someone new saves a game, plays it with their group and reviews it', async
     await expectUsablePage(page);
   });
 
+  await test.step('finds it in their lists', async () => {
+    await page.getByRole('main').getByRole('link', { name: 'Favoritos' }).click();
+    await expect(page.getByRole('button', { name: 'Favoritos', pressed: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: gameName })).toBeVisible();
+    await page.getByRole('navigation').getByRole('link', { name: 'Inicio' }).click();
+    await expectUsablePage(page);
+    await page.getByRole('main').getByRole('link', { name: 'Mis juegos' }).click();
+    await expect(page.getByRole('heading', { name: gameName })).toBeVisible();
+    await expectUsablePage(page);
+    await page.getByRole('banner').getByRole('link', { name: 'Añadir juego' }).click();
+    await expect(page.getByText('En Mis juegos')).toBeVisible();
+    await expectUsablePage(page);
+  });
+
   await test.step('creates a group', async () => {
     await page.getByRole('navigation').getByRole('link', { name: 'Grupos' }).click();
     await press(page, 'Crear grupo');

@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
@@ -7,7 +8,7 @@ import { ResponsiveDialog } from '../../components/ResponsiveDialog';
 import type { ColumnSpans } from '../../components/ResponsiveGrid';
 import { SearchField } from '../../components/SearchField';
 import type { GameDetails } from '../games/gameTypes';
-import { BggResults } from './BggResults';
+import { BggResults, getFullName } from './BggResults';
 import { useBggSearch, useLinkGame } from './useBgg';
 
 /** The dialog is narrow on every screen. */
@@ -47,12 +48,19 @@ export function LinkGameDialog({ game, onLinked, onClose }: LinkGameDialogProps)
         <BggResults
           search={search}
           searchedName={searchedName}
-          chooseLabel="Es este"
-          isSaving={linkGame.isPending}
           columnSpans={DIALOG_COLUMN_SPANS}
-          onChoose={({ bgg_id: bggId }) => {
-            linkGame.mutate({ gameId: game.id, bggId }, { onSuccess: onLinked });
-          }}
+          renderActions={(item) => (
+            <Button
+              color="secondary"
+              disabled={linkGame.isPending}
+              aria-label={`Es este ${getFullName(item)}`}
+              onClick={() => {
+                linkGame.mutate({ gameId: game.id, bggId: item.bgg_id }, { onSuccess: onLinked });
+              }}
+            >
+              Es este
+            </Button>
+          )}
         />
       </Stack>
     </ResponsiveDialog>

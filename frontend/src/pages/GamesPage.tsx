@@ -1,3 +1,4 @@
+import AddIcon from '@mui/icons-material/Add';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -14,24 +15,18 @@ import { SearchField } from '../components/SearchField';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { PoweredByBgg } from '../features/bgg/PoweredByBgg';
 import { GameCard } from '../features/games/GameCard';
+import { GAME_LIST_LABELS, GAME_LIST_PARAMETER } from '../features/games/gameLists';
 import type { GameList } from '../features/games/gameTypes';
 import { useGames } from '../features/games/useGames';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 
-type GamesView = GameList | 'catalog';
+const LIST_ORDER = ['collection', 'wishlist', 'favorites'] as const;
+const LIST_OPTIONS = LIST_ORDER.map((value) => ({ value, label: GAME_LIST_LABELS[value] }));
 
-const VIEW_PARAMETER = 'list';
-const GAMES_VIEWS: readonly { value: GamesView; label: string }[] = [
-  { value: 'collection', label: 'Tengo' },
-  { value: 'favorites', label: 'Favoritos' },
-  { value: 'wishlist', label: 'Deseos' },
-  { value: 'catalog', label: 'Todos' },
-];
-
-const EMPTY_VIEW_TEXTS: Record<GamesView, { title: string; description: string }> = {
+const EMPTY_LIST_TEXTS: Record<GameList, { title: string; description: string }> = {
   collection: {
     title: 'Aún no tienes juegos',
-    description: 'Añade el primero para registrar partidas y compartir tu lista.',
+    description: 'Busca uno que tengas y toca «Lo tengo» para guardarlo aquí.',
   },
   favorites: {
     title: 'Aún no tienes favoritos',
@@ -39,11 +34,7 @@ const EMPTY_VIEW_TEXTS: Record<GamesView, { title: string; description: string }
   },
   wishlist: {
     title: 'Tu lista de deseos está vacía',
-    description: 'Guarda aquí los juegos que te gustaría tener.',
-  },
-  catalog: {
-    title: 'Aún no hay juegos',
-    description: 'Cuando alguien añada uno, aparecerá aquí para todos.',
+    description: 'Busca uno que te gustaría tener y toca «Lo quiero» para guardarlo aquí.',
   },
 };
 
@@ -52,9 +43,9 @@ export function GamesPage() {
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim());
 
-  const requestedView = searchParameters.get(VIEW_PARAMETER);
-  const view = GAMES_VIEWS.find(({ value }) => value === requestedView)?.value ?? 'collection';
-  const gamesQuery = useGames({ search, gameList: view === 'catalog' ? undefined : view });
+  const requestedList = searchParameters.get(GAME_LIST_PARAMETER);
+  const gameList = LIST_ORDER.find((value) => value === requestedList) ?? 'collection';
+  const gamesQuery = useGames({ search, gameList });
 
   const addGameButton = (
     <Button component={Link} to={ROUTE_PATHS.addGame} variant="contained">
@@ -66,21 +57,32 @@ export function GamesPage() {
     <PageContainer
       title="Juegos"
       action={
-        <Button component={Link} to={ROUTE_PATHS.addGame} color="inherit">
-          Añadir
+        <Button
+          component={Link}
+          to={ROUTE_PATHS.addGame}
+          variant="contained"
+          color="secondary"
+          startIcon={<AddIcon />}
+          sx={{ flexShrink: 0 }}
+        >
+          Añadir juego
         </Button>
       }
     >
       <Stack spacing={2} sx={{ marginBottom: 3 }}>
         <OptionToggle
-          label="Lista"
-          options={GAMES_VIEWS}
-          value={view}
-          onChange={(selectedView) => {
-            setSearchParameters({ [VIEW_PARAMETER]: selectedView }, { replace: true });
+          label="Tus listas"
+          options={LIST_OPTIONS}
+          value={gameList}
+          onChange={(selectedList) => {
+            setSearchParameters({ [GAME_LIST_PARAMETER]: selectedList }, { replace: true });
           }}
         />
-        <SearchField label="Buscar un juego" value={searchText} onValueChange={setSearchText} />
+        <SearchField
+          label={`Buscar en ${GAME_LIST_LABELS[gameList]}`}
+          value={searchText}
+          onValueChange={setSearchText}
+        />
       </Stack>
       <QueryStateBoundary
         query={gamesQuery}
@@ -95,7 +97,7 @@ export function GamesPage() {
                     title: `No encontramos "${search}"`,
                     description: 'Prueba con otro nombre o añádelo.',
                   }
-                : EMPTY_VIEW_TEXTS[view])}
+                : EMPTY_LIST_TEXTS[gameList])}
               action={addGameButton}
             />
           ) : (

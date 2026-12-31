@@ -44,7 +44,9 @@ Se actualiza en cada PR.
 - El mismo nombre con otras mayúsculas, tildes, puntuación o espacios reutiliza el juego. Un nombre parecido ("Asul" y "Azul") pregunta si es el mismo y cómo se escribe. Con distinto número ("Poker" y "Poker 2") son juegos distintos.
 - El nombre mal escrito queda guardado sin mostrarse, para encontrar el juego también así.
 - Alta manual, edición por quien lo añadió y expansiones ligadas a su juego base.
-- Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
+- Listas personales: Mis juegos, Deseos y Favoritos, con el mismo nombre en toda la app (`gameLists.ts`). Se abren desde Inicio y desde Juegos. Un juego que ya tienes sale de tus deseos.
+- Al añadir un juego, cada resultado tiene «Lo tengo» y «Lo quiero». La ficha dice en qué listas está, con un enlace a cada una.
+- Los juegos que ya añadieron otras personas se ven en Añadir juego, en páginas de 8, antes de escribir nada.
 - Buscador que admite tildes y errores al escribir.
 - Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
 - Datos de BGG: búsqueda con portadas, descripción, mecánicas, dificultad y nota media. Probado con respuestas reales. Sin `BGG_TOKEN` se apaga solo y los juegos se añaden a mano.
