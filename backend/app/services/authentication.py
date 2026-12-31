@@ -1,11 +1,10 @@
-import logging
 from datetime import timedelta
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import get_current_time
-from app.core.enums import EmailActionPurpose, RateLimitedAction
+from app.core.enums import EmailActionPurpose, EmailTemplate, RateLimitedAction
 from app.core.errors import AppError, InvalidFieldError, NotLoggedInError
 from app.core.security import create_token, hash_password, hash_token, is_password_correct
 from app.crud.authentication import (
@@ -19,16 +18,15 @@ from app.crud.authentication import (
     use_email_action_token,
 )
 from app.crud.users import add_user, find_user_by_email, find_user_by_username
-from app.integrations.email.messages import build_password_reset_email, build_welcome_email
-from app.integrations.email.senders import EmailDeliveryError, EmailSender
+from app.integrations.email.senders import EmailSender
 from app.models.user import UNIQUE_EMAIL_INDEX, UNIQUE_USERNAME_INDEX, User
 from app.schemas.authentication import LoginForm, PasswordResetForm, ProfileForm, RegistrationForm
+from app.services.emails import send_email
 from app.services.rate_limits import ensure_attempt_is_allowed, record_attempt
-
-logger = logging.getLogger(__name__)
 
 LOGIN_SESSION_DURATION = timedelta(days=30)
 PASSWORD_RESET_DURATION = timedelta(hours=1)
+PASSWORD_RESET_PATH = "/reset-password"
 EXPIRED_LINK_MESSAGE = "Este enlace ya no sirve. Pide uno nuevo."
 USERNAME_TAKEN_MESSAGE = "Ese nombre de usuario ya está en uso."
 EMAIL_TAKEN_MESSAGE = "Ya hay una cuenta con ese correo."
@@ -46,7 +44,11 @@ def translate_duplicate_user_error(error: IntegrityError) -> Exception:
 
 
 def register_user(
-    database_session: Session, registration: RegistrationForm, client_address: str
+    database_session: Session,
+    registration: RegistrationForm,
+    client_address: str,
+    email_sender: EmailSender | None,
+    app_base_url: str,
 ) -> User:
     ensure_attempt_is_allowed(database_session, RateLimitedAction.REGISTRATION, client_address)
     record_attempt(database_session, RateLimitedAction.REGISTRATION, client_address)
@@ -61,17 +63,14 @@ def register_user(
     except IntegrityError as error:
         database_session.rollback()
         raise translate_duplicate_user_error(error) from error
+    send_email(
+        email_sender,
+        EmailTemplate.WELCOME,
+        user.email,
+        username=user.username,
+        app_link=app_base_url,
+    )
     return user
-
-
-def send_welcome_email(user: User, email_sender: EmailSender | None, app_base_url: str) -> None:
-    """The account already exists, so a problem with the email must not look like a failure."""
-    if email_sender is None:
-        return
-    try:
-        email_sender.send(build_welcome_email(user.email, user.username, app_base_url))
-    except EmailDeliveryError:
-        logger.exception("The welcome email could not be sent")
 
 
 def authenticate_user(
@@ -162,12 +161,14 @@ def request_password_reset(
         get_current_time() + PASSWORD_RESET_DURATION,
     )
     database_session.commit()
-    try:
-        email_sender.send(
-            build_password_reset_email(user.email, user.username, app_base_url, reset_token)
-        )
-    except EmailDeliveryError:
-        logger.exception("The password reset email could not be sent")
+    # Browsers never send what goes after the #, so servers cannot log the token.
+    send_email(
+        email_sender,
+        EmailTemplate.PASSWORD_RESET,
+        user.email,
+        username=user.username,
+        reset_link=f"{app_base_url}{PASSWORD_RESET_PATH}#{reset_token}",
+    )
 
 
 def reset_password(database_session: Session, password_reset: PasswordResetForm) -> User:

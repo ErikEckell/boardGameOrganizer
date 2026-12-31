@@ -1,0 +1,11 @@
+Asunto: Te damos la bienvenida a Meeplario
+
+Hola, $username:
+
+Tu cuenta de Meeplario ya está lista. Aquí podrás organizar tus juegos de mesa y las partidas con quienes juegas:
+
+$app_link
+
+Entra siempre con este correo. Los demás solo ven tu nombre de usuario.
+
+Si no creaste esta cuenta, alguien escribió tu correo por error. Puedes ignorar este mensaje.

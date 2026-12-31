@@ -26,6 +26,7 @@ Se actualiza en cada PR.
 - Límite de intentos al entrar, al registrarse y al recuperar la contraseña.
 - Recuperación de contraseña con un enlace de un solo uso que dura 1 hora y cierra las demás sesiones.
 - Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
+- Una sola función, `send_email`, envía cualquier correo a partir de una plantilla de `app/integrations/email/templates/`. Para uno nuevo se añade el archivo y su nombre en `EmailTemplate`.
 - Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
 - Las secciones privadas piden entrar y luego vuelven a donde estabas. Inicio y Juegos se ven sin cuenta.
 - Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.

@@ -19,6 +19,13 @@ class EmailDelivery(StrEnum):
     SMTP = "smtp"
 
 
+class EmailTemplate(StrEnum):
+    """Each value is the name of a file in app/integrations/email/templates."""
+
+    WELCOME = "welcome"
+    PASSWORD_RESET = "password_reset"
+
+
 class EmailActionPurpose(StrEnum):
     PASSWORD_RESET = "password_reset"
 
