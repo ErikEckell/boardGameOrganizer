@@ -3,30 +3,16 @@ import { Route, Routes } from 'react-router';
 import { ROUTE_PATHS } from '../constants/routePaths';
 import { AppLayout } from '../layouts/AppLayout';
 import { ComingSoonPage } from '../pages/ComingSoonPage';
+import { GamesPage } from '../pages/GamesPage';
+import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route
-          path={ROUTE_PATHS.home}
-          element={
-            <ComingSoonPage
-              title="Mis juegos de mesa"
-              description="Muy pronto verás aquí un resumen de tus juegos y tus partidas."
-            />
-          }
-        />
-        <Route
-          path={ROUTE_PATHS.games}
-          element={
-            <ComingSoonPage
-              title="Tus juegos"
-              description="Muy pronto podrás guardar aquí los juegos que tienes."
-            />
-          }
-        />
+        <Route path={ROUTE_PATHS.home} element={<HomePage />} />
+        <Route path={ROUTE_PATHS.games} element={<GamesPage />} />
         <Route
           path={ROUTE_PATHS.recordMatch}
           element={

@@ -1,17 +1,24 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { renderWithProviders } from '../test/renderWithProviders';
 import { AppRoutes } from './AppRoutes';
 
 function renderRoute(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
-    </MemoryRouter>,
-  );
+  renderWithProviders(<AppRoutes />, path);
 }
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(Response.json([]))),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('AppRoutes', () => {
   it('shows the home page', () => {
@@ -21,7 +28,7 @@ describe('AppRoutes', () => {
   });
 
   it.each([
-    { linkName: 'Juegos', heading: 'Tus juegos' },
+    { linkName: 'Juegos', heading: 'Aún no hay juegos' },
     { linkName: 'Registrar partida', heading: 'Registrar partida' },
     { linkName: 'Grupos', heading: 'Tus grupos' },
     { linkName: 'Perfil', heading: 'Tu perfil' },
@@ -31,7 +38,7 @@ describe('AppRoutes', () => {
 
     await userEvent.click(screen.getByRole('link', { name: linkName }));
 
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
   });
 
   it.each(['/no-existe', '/groups/3/otra', '/%20'])('explains that %s does not exist', (path) => {

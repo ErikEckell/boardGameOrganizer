@@ -10,7 +10,7 @@ const COLOR_PATTERN = '/#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\\b|\\b(rgb|hsl)
 const COLOR_MESSAGE = 'Use a color from the theme instead of writing it here.';
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'src/api/schema.ts']),
   javascript.configs.recommended,
   typescript.configs.strictTypeChecked,
   reactHooks.configs.flat.recommended,
