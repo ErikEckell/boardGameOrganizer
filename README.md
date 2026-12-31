@@ -1,4 +1,4 @@
-# boardGameOrganizer
+# Meeplario
 
 App web para organizar juegos de mesa: tu lista de juegos, tus partidas, reseñas y grupos con quienes los compartes.
 

@@ -1,4 +1,4 @@
-# Estado del proyecto
+# Estado de Meeplario
 
 Se actualiza en cada PR.
 
@@ -14,6 +14,7 @@ Se actualiza en cada PR.
 - Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
+- Encabezado fijo con el título de cada página, dentro de `PageContainer`.
 - Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
