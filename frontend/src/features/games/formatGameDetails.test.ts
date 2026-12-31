@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildGame } from '../../test/buildGame';
 import { formatGameDetails, formatRange } from './formatGameDetails';
 
 describe('formatRange', () => {
@@ -20,17 +21,20 @@ describe('formatRange', () => {
 
 describe('formatGameDetails', () => {
   it('leaves out what is unknown', () => {
-    const details = formatGameDetails({
-      id: 1,
-      name: 'Juego casero',
-      year_published: null,
-      minimum_players: null,
-      maximum_players: null,
-      minimum_playing_minutes: null,
-      maximum_playing_minutes: null,
-      default_match_mode: 'team_based',
-    });
+    const details = formatGameDetails(
+      buildGame({
+        name: 'Juego casero',
+        default_match_mode: 'team_based',
+      }),
+    );
 
     expect(details).toEqual(['Por equipos']);
+  });
+
+  it('says that it is an expansion', () => {
+    expect(formatGameDetails(buildGame({ is_expansion: true }))).toEqual([
+      'Competitivo',
+      'Expansión',
+    ]);
   });
 });

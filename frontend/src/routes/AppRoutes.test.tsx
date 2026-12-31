@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ERIK, mockApi } from '../test/mockApi';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { AppRoutes } from './AppRoutes';
 
@@ -10,10 +11,10 @@ function renderRoute(path: string) {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => Promise.resolve(Response.json([]))),
-  );
+  mockApi({
+    'GET /auth/me': { body: ERIK },
+    'GET /games': { body: { games: [], has_more: false } },
+  });
 });
 
 afterEach(() => {

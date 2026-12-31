@@ -4,20 +4,81 @@ Se actualiza en cada PR.
 
 ## Implementado
 
-### Fase 0: base (en curso)
+### Fase 0: base
 
 - Reglas del proyecto en `CLAUDE.md` y ramas `main` y `develop`.
 - Backend con FastAPI, conexión a Neon y revisión de formato, tipos y tests.
 - `GET /api/health`: indica si la base de datos responde.
 - Frontend con React, MUI y TypeScript estricto, y revisión de formato, tipos y tests.
 - Theme rosado pastel, claro y oscuro según el dispositivo, con contraste comprobado por tests.
-- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio. Las secciones muestran un aviso hasta que se desarrollen.
+- Navegación con cinco destinos: barra inferior en móvil y lateral en escritorio.
 - Pantalla de página no encontrada.
 - Deploy en Vercel, con el frontend y la API en el mismo dominio. `main` se publica en producción y las demás ramas generan previews.
 - Encabezado fijo con el título de cada página, dentro de `PageContainer`.
 - Página de inicio que explica la app y lista de juegos (`GET /api/games`) con 8 juegos de prueba escritos a mano, sin datos de BGG.
 - Tablas `games` y `game_names`, con migraciones de Alembic. Las columnas que dependen de BGG o de los usuarios llegarán con esas funciones.
+- Integración continua con GitHub Actions: formato, lint, tipos, tests y build en cada PR.
 - Cuadrícula de 12 columnas con `ResponsiveGrid`, para las listas de tarjetas.
+
+### Fase 1: usuarios
+
+- API de cuentas en `/api/auth`: registro con nombre de usuario, entrar, salir, ver y editar el perfil, y comprobar si un nombre está libre.
+- Contraseñas con Argon2 y sesión de 30 días en una cookie que JavaScript no puede leer.
+- Límite de intentos al entrar, al registrarse y al recuperar la contraseña.
+- Recuperación de contraseña con un enlace de un solo uso que dura 1 hora y cierra las demás sesiones.
+- Correo de bienvenida al crear la cuenta. Si falla, la cuenta se crea igual.
+- Una sola función, `send_email`, envía cualquier correo a partir de una plantilla de `app/integrations/email/templates/`. Para uno nuevo se añade el archivo y su nombre en `EmailTemplate`.
+- Pantallas para crear la cuenta, entrar, recuperar la contraseña y editar el perfil, con el nombre de usuario comprobado mientras se escribe.
+- Las secciones privadas piden entrar y luego vuelven a donde estabas. Inicio y Juegos se ven sin cuenta.
+- Apariencia automática, clara u oscura, elegida en el perfil y guardada en el dispositivo.
+- Los correos están desactivados hasta configurar Gmail (`EMAIL_DELIVERY`).
+
+### Fase 2: juegos
+
+- Un catálogo compartido: cada juego existe una vez y las listas apuntan a él.
+- El mismo nombre con otras mayúsculas, tildes, puntuación o espacios reutiliza el juego. Un nombre parecido ("Asul" y "Azul") pregunta si es el mismo y cómo se escribe. Con distinto número ("Poker" y "Poker 2") son juegos distintos.
+- El nombre mal escrito queda guardado sin mostrarse, para encontrar el juego también así.
+- Alta manual, edición por quien lo añadió y expansiones ligadas a su juego base.
+- Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
+- Buscador que admite tildes y errores al escribir.
+- Comando para unificar dos juegos repetidos sin perder listas, partidas ni reseñas: `python -m app.commands.merge_games REPETIDO CORRECTO`. Muestra qué hará y solo lo hace con `--confirm`.
+- Datos de BGG: búsqueda, portada, descripción, mecánicas, dificultad y nota media. Está hecho y probado con respuestas de ejemplo, y apagado hasta tener el token.
+- Un juego añadido a mano se puede completar con BGG desde su ficha, y deshacerlo. Conserva listas, partidas y reseñas.
+- Tarea diaria que busca en BGG los juegos añadidos a mano. Completa los que tienen un único resultado idéntico y pregunta por los dudosos en Inicio. Si no encuentra nada, reintenta a los 7, 30 y 30 días.
+
+### Fase 3: grupos
+
+- Grupos con un administrador. Si sale, el puesto pasa a quien lleva más tiempo, y un grupo vacío desaparece.
+- Invitación con un enlace que dura 7 días y se puede anular, para compartir o enviar por correo.
+- Lista del grupo: cada juego aparece una vez, con quiénes lo tienen. Igual con los deseos, y avisa si alguien ya tiene el juego.
+- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo y el modo, o uno al azar. La dificultad se añadirá con los datos de BGG.
+
+### Fase 4: partidas
+
+- Registro en tres pasos (juego, personas y resultado), con el día, el modo del juego y uno mismo ya elegidos.
+- Tres modos: competitivo, con uno o varios ganadores; cooperativo, donde ganan o pierden todos; y por equipos. Puntajes, expansiones, duración y notas son opcionales.
+- Se puede jugar con juegos propios o de los grupos a los que se pertenece.
+- Una partida personal la ven quien la registró y quienes jugaron con cuenta. Una de grupo, todos sus miembros. Solo la cambia quien la registró.
+- Invitados sin cuenta. El mismo nombre reutiliza a la misma persona.
+- Invitación por correo a un invitado, con un enlace de un solo uso que dura 30 días. Al aceptarla, sus partidas pasan a su cuenta. Si el correo falla, se puede reenviar.
+- Partidas en su propia lista, en la ficha del juego y en el grupo.
+
+### Fase 5: reseñas, rankings y estadísticas
+
+- Reseñas de los juegos que se tienen, con nota del 1 al 10 y comentario opcional. La reseña se conserva aunque el juego salga de la lista.
+- Rankings según las notas propias, las de un grupo o las de todas las personas. En este último, un juego con pocas reseñas pesa menos.
+- Estadísticas de siempre o de un año: partidas, tiempo, victorias, rachas, juegos más jugados, compañeros frecuentes y juegos sin estrenar. Las cooperativas se cuentan aparte.
+- Resultados propios en la ficha de cada juego y tabla de victorias en cada grupo.
+- Logros, definidos en `app/core/achievements.py`. Para añadir uno basta con una línea ahí.
+- Nada de esto se guarda, salvo las reseñas: se calcula al consultarlo.
+
+### Fase 6: cierre
+
+- App instalable, con icono propio y a pantalla completa. En el perfil aparece cómo instalarla si el dispositivo lo permite. Necesita conexión.
+- Cada página se descarga al abrirla: la primera carga baja de 225 a 154 kB.
+- Si una página no se puede cargar, la app lo explica y sigue funcionando.
+- Accesibilidad revisada con axe en todas las pantallas, en claro y oscuro. Al cambiar de página se empieza arriba y los lectores de pantalla dicen el título.
+- Dos flujos completos con Playwright, en móvil y escritorio: de crear la cuenta a ver las estadísticas, e invitar a alguien a un grupo.
 
 ## Pendiente de configurar
 
@@ -26,8 +87,10 @@ Se actualiza en cada PR.
 | Neon para desarrollo y tests | Hecho | `DATABASE_URL`, `TEST_DATABASE_URL` |
 | Neon para producción | Hecho | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` |
 | Proyecto en Vercel | Hecho: https://board-game-organizer.vercel.app | |
+| Tests con base de datos en GitHub | Pendiente. Hasta entonces se omiten ahí y se ejecutan en local | Secreto `TEST_DATABASE_URL` del repo |
 | Token de BGG | Pendiente | `BGG_API_TOKEN` |
-| Gmail | Pendiente | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
+| Tarea diaria de BGG | Pendiente. Una clave larga al azar, solo en Vercel producción | `CRON_SECRET` |
+| Gmail | Pendiente: Gmail rechaza la dirección con la contraseña de aplicación actual. Los correos siguen desactivados | `EMAIL_DELIVERY`, `SMTP_USER`, `SMTP_APP_PASSWORD`, `EMAIL_SENDER_NAME`, `APP_BASE_URL` |
 
 ### Neon
 
@@ -62,16 +125,12 @@ Por ahora no se usa. Los datos completos necesitan el token.
 1. Crear una cuenta para la app.
 2. Activar la verificación en dos pasos.
 3. Generar una contraseña de aplicación y guardarla como `SMTP_APP_PASSWORD` en `backend/.env` y en Vercel.
+4. Guardar la dirección de esa cuenta como `SMTP_USER`.
+5. En Vercel, solo en producción: `EMAIL_DELIVERY=smtp` y `APP_BASE_URL` con la dirección de la app. En local, `EMAIL_DELIVERY=console` muestra los correos en la terminal, sin enviarlos.
 
 ## Pendiente de desarrollar
 
-- **Fase 0:** integración continua.
-- **Fase 1:** registro con nombre de usuario, login, perfil y recuperación de contraseña.
-- **Fase 2:** catálogo, BGG, alta manual, duplicados, expansiones, cron de BGG, lista personal, favoritos y lista de deseos.
-- **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
-- **Fase 4:** partidas, invitados e invitación por correo.
-- **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
-- **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.
+- **Al llegar el token de BGG:** probar con respuestas reales, poner el logo oficial "Powered by BGG" (ahora es un enlace de texto) y añadir la dificultad a ¿Qué jugamos hoy?
 
 Para más adelante:
 
@@ -85,5 +144,7 @@ Para más adelante:
 
 ## Problemas conocidos
 
+- BGG busca por fragmentos del nombre. Si se escribe mal ("Asul"), no encuentra nada, y la app pide revisar cómo se escribe.
+- La tarea diaria solo corre en producción, así que falta comprobarla después de publicar.
 - ESLint se queda en la versión 9 y TypeScript en la 6.0: `eslint-plugin-jsx-a11y` y `typescript-eslint` aún no admiten las siguientes.
 - Vercel Services está en beta. Las rutas internas del frontend funcionan, comprobado en el primer deploy.

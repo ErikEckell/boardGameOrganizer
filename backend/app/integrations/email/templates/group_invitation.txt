@@ -1,0 +1,11 @@
+Asunto: $inviter te invita a un grupo de Meeplario
+
+Hola:
+
+$inviter te invita al grupo "$group_name" para compartir sus juegos de mesa y sus partidas.
+
+Abre este enlace para unirte. Sirve durante 7 días:
+
+$invite_link
+
+Si no conoces a esta persona, ignora este correo.

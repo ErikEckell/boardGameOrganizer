@@ -1,0 +1,253 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { BggConfirmations, BggSearchItem } from '../features/bgg/bggTypes';
+import { AppRoutes } from '../routes/AppRoutes';
+import { buildGame, buildGameDetails } from '../test/buildGame';
+import { fillField } from '../test/fillField';
+import { ERIK, mockApi, type MockedAnswer, type MockedRoutes } from '../test/mockApi';
+import { renderWithProviders } from '../test/renderWithProviders';
+
+const SEARCH_LABEL = '¿Qué juego quieres añadir?';
+const SEARCH_IN_BGG = 'Buscar en BoardGameGeek';
+const AZUL: BggSearchItem = {
+  bgg_id: 230802,
+  name: 'Azul',
+  year_published: 2017,
+  is_expansion: false,
+  game_id: null,
+};
+const LINKED_AZUL = buildGameDetails({
+  bgg_id: 230802,
+  year_published: 2017,
+  minimum_age: 8,
+  complexity_weight: 1.77,
+  bgg_average_rating: 7.74,
+  thumbnail_url: 'https://images.example/azul.png',
+  mechanics: ['Open Drafting', 'Pattern Building'],
+  description: `Introduced by the Moors.\n${'Players draft tiles. '.repeat(10)}`,
+});
+
+function openPage(path: string, routes: MockedRoutes) {
+  const api = mockApi({
+    'GET /auth/me': { body: ERIK },
+    'GET /games': { body: { games: [], has_more: false } },
+    'GET /bgg/availability': { body: { is_available: true } },
+    'GET /bgg/games': { body: [AZUL] },
+    ...routes,
+  });
+  const { container } = renderWithProviders(<AppRoutes />, path);
+  return { ...api, container };
+}
+
+function receiveForm(answer: (form: unknown) => MockedAnswer) {
+  return vi.fn<(form: unknown) => MockedAnswer>(answer);
+}
+
+function press(name: string) {
+  return screen.findByRole('button', { name }).then((button) => userEvent.click(button));
+}
+
+function findPageTitle(name: string) {
+  return screen.findByRole('heading', { level: 1, name });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('adding a game from BoardGameGeek', () => {
+  it('only asks BoardGameGeek when someone wants to, and adds the chosen game', async () => {
+    const addGame = receiveForm(() => ({ body: { game: LINKED_AZUL, similar_games: [] } }));
+    const { fetchMock } = openPage('/games/new', {
+      'POST /bgg/games': addGame,
+      'GET /games/1': { body: LINKED_AZUL },
+    });
+
+    await fillField(SEARCH_LABEL, 'azul');
+    await screen.findByRole('button', { name: SEARCH_IN_BGG });
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('/bgg/games'))).toBe(false);
+    await press(SEARCH_IN_BGG);
+    await press('Añadir Azul 2017');
+
+    expect(await findPageTitle('Azul')).toBeInTheDocument();
+    expect(addGame.mock.calls[0]?.[0]).toEqual({
+      bgg_id: 230802,
+      searched_name: 'Azul',
+      game_list: 'collection',
+      is_different_confirmed: false,
+    });
+  });
+
+  it.each([
+    { answer: 'Es este: Asul', decision: { same_game_id: 7, is_different_confirmed: false } },
+    { answer: 'Ninguno, es otro juego', decision: { is_different_confirmed: true } },
+  ])('asks about similar games, and accepts "$answer"', async ({ answer, decision }) => {
+    const addGame = receiveForm((form) =>
+      (form as { is_different_confirmed: boolean }).is_different_confirmed ||
+      'same_game_id' in (form as object)
+        ? { body: { game: LINKED_AZUL, similar_games: [] } }
+        : { body: { game: null, similar_games: [buildGame({ id: 7, name: 'Asul' })] } },
+    );
+    openPage('/games/new', { 'POST /bgg/games': addGame, 'GET /games/1': { body: LINKED_AZUL } });
+
+    await fillField(SEARCH_LABEL, 'azul');
+    await press(SEARCH_IN_BGG);
+    await press('Añadir Azul 2017');
+    await press(answer);
+
+    expect(await findPageTitle('Azul')).toBeInTheDocument();
+    expect(addGame.mock.lastCall?.[0]).toMatchObject(decision);
+  });
+
+  it('still adds by hand when BoardGameGeek fails or knows nothing', async () => {
+    const message = 'BoardGameGeek no responde. Puedes añadir el juego a mano.';
+    const { routes } = openPage('/games/new', {
+      'GET /bgg/games': { status: 503, body: { message, field_errors: {} } },
+    });
+
+    await fillField(SEARCH_LABEL, 'casero');
+    await press(SEARCH_IN_BGG);
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    routes['GET /bgg/games'] = { body: [] };
+    await press('Reintentar');
+
+    expect(await screen.findByText(/no tiene ningún juego llamado “casero”/)).toBeInTheDocument();
+    await press('Añadirlo a mano');
+    expect(screen.getByRole('textbox', { name: 'Nombre del juego' })).toHaveValue('casero');
+  });
+
+  it('does not offer it without access to BoardGameGeek', async () => {
+    openPage('/games/new', { 'GET /bgg/availability': { body: { is_available: false } } });
+
+    await fillField(SEARCH_LABEL, 'azul');
+
+    expect(await screen.findByRole('button', { name: 'Añadirlo a mano' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: SEARCH_IN_BGG })).toBeNull();
+  });
+});
+
+describe('data of BoardGameGeek in a game', () => {
+  it('shows it with its source, and the rest of the text on demand', async () => {
+    openPage('/games/1', { 'GET /games/1': { body: LINKED_AZUL } });
+
+    expect(await screen.findByText('Dificultad: 1,8 de 5')).toBeInTheDocument();
+    expect(screen.getByText('Desde 8 años')).toBeInTheDocument();
+    expect(screen.getByText('Nota media en BoardGameGeek: 7,7 de 10')).toBeInTheDocument();
+    expect(screen.getByText('Open Drafting · Pattern Building')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Powered by BGG/ })).toHaveAttribute(
+      'href',
+      'https://boardgamegeek.com/boardgame/230802',
+    );
+    await press('Leer más');
+    expect(screen.getByRole('button', { name: 'Leer menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('shows a drawing when the cover does not load', async () => {
+    const { container } = openPage('/games/1', { 'GET /games/1': { body: LINKED_AZUL } });
+    await findPageTitle('Azul');
+    const image = await waitFor(() => {
+      const element = container.querySelector('img');
+      expect(element).toHaveAttribute('src', LINKED_AZUL.thumbnail_url);
+      return element as HTMLImageElement;
+    });
+
+    fireEvent.error(image);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByTestId('CasinoOutlinedIcon')).toBeInTheDocument();
+  });
+
+  it('completes a game added by hand, even if it becomes another game', async () => {
+    const linkGame = receiveForm(() => ({ body: { ...LINKED_AZUL, id: 2 } }));
+    openPage('/games/1', {
+      'GET /games/1': { body: buildGameDetails({ name: 'Asul', can_link: true }) },
+      'GET /games/2': { body: { ...LINKED_AZUL, id: 2 } },
+      'PUT /games/1/bgg-link': linkGame,
+    });
+
+    await press(SEARCH_IN_BGG);
+    const dialog = await screen.findByRole('dialog', { name: '¿Cuál es este juego?' });
+    expect(within(dialog).getByRole('searchbox', { name: 'Nombre del juego' })).toHaveValue('Asul');
+    await press('Es este Azul 2017');
+
+    expect(await findPageTitle('Azul')).toBeInTheDocument();
+    expect(linkGame.mock.calls[0]?.[0]).toEqual({ bgg_id: 230802 });
+  });
+
+  it('goes back to what was written', async () => {
+    const { routes } = openPage('/games/1', {
+      'GET /games/1': { body: { ...LINKED_AZUL, can_undo_link: true } },
+      'DELETE /games/1/bgg-link': { body: buildGameDetails() },
+    });
+    const undo = await screen.findByRole('button', { name: 'Estos datos son de otro juego' });
+
+    routes['GET /games/1'] = { body: buildGameDetails({ can_link: true }) };
+    await userEvent.click(undo);
+
+    expect(await screen.findByRole('button', { name: SEARCH_IN_BGG })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Powered by BGG/ })).toBeNull();
+  });
+});
+
+describe('games to confirm', () => {
+  const confirmations: BggConfirmations = {
+    questions: [
+      {
+        game: { id: 3, name: 'Poker' },
+        candidates: [
+          { bgg_id: 10, name: 'Poker', year_published: 1998, thumbnail_url: null },
+          { bgg_id: 11, name: 'Poker', year_published: null, thumbnail_url: null },
+        ],
+      },
+    ],
+    linked_games: [{ game: { id: 1, name: 'Azul' }, year_published: 2017, thumbnail_url: null }],
+  };
+  const nothing: BggConfirmations = { questions: [], linked_games: [] };
+
+  it('are announced at home', async () => {
+    openPage('/', { 'GET /bgg/confirmations': { body: confirmations } });
+
+    expect(await screen.findByText('2 juegos necesitan tu confirmación.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Revisar' }));
+
+    expect(await findPageTitle('Confirmar juegos')).toBeInTheDocument();
+  });
+
+  it.each([
+    { answer: 'Es este: Poker 1998', request: 'PUT /games/3/bgg-link' },
+    { answer: 'Es este: Poker', request: 'PUT /games/3/bgg-link' },
+    { answer: 'Ninguno es', request: 'POST /games/3/bgg-link/dismissal' },
+    { answer: 'Está bien: Azul', request: 'POST /games/1/bgg-link/acceptance' },
+    { answer: 'Es otro juego: Azul', request: 'DELETE /games/1/bgg-link' },
+  ])('are answered with "$answer"', async ({ answer, request }) => {
+    const { routes } = openPage('/games/confirmations', {
+      'GET /bgg/confirmations': { body: confirmations },
+    });
+    routes[request] = () => {
+      routes['GET /bgg/confirmations'] = { body: nothing };
+      return { body: buildGameDetails() };
+    };
+
+    await press(answer);
+
+    expect(await screen.findByText('No hay nada que confirmar')).toBeInTheDocument();
+  });
+
+  it('stay when the answer could not be saved', async () => {
+    const message = 'BoardGameGeek no responde.';
+    openPage('/games/confirmations', {
+      'GET /bgg/confirmations': { body: confirmations },
+      'PUT /games/3/bgg-link': { status: 503, body: { message, field_errors: {} } },
+    });
+
+    await press('Es este: Poker 1998');
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ninguno es' })).toBeEnabled();
+  });
+});

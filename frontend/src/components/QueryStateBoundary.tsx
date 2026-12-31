@@ -1,12 +1,18 @@
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+import { LoadingIndicator } from './LoadingIndicator';
+
+/** What this needs from any query, whether it loads one answer or several pages. */
+interface LoadableQuery<Data> {
+  data: Data | undefined;
+  isError: boolean;
+  refetch: () => Promise<unknown>;
+}
+
 interface QueryStateBoundaryProps<Data> {
-  query: UseQueryResult<Data>;
+  query: LoadableQuery<Data>;
   loadingLabel: string;
   errorMessage: string;
   children: (data: Data) => ReactNode;
@@ -41,9 +47,5 @@ export function QueryStateBoundary<Data>({
       </Alert>
     );
   }
-  return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', paddingY: 6 }}>
-      <CircularProgress color="secondary" aria-label={loadingLabel} />
-    </Box>
-  );
+  return <LoadingIndicator label={loadingLabel} />;
 }

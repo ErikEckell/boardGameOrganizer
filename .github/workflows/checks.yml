@@ -1,0 +1,114 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - name: Check the browser tests without running them
+        working-directory: e2e
+        run: |
+          npm ci
+          npm run typecheck
+          ../frontend/node_modules/.bin/prettier --check tests "*.{ts,json}"
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Nothing connects to it. The app needs an address to start, different from the test one.
+      DATABASE_URL: postgresql://nobody@localhost/unused
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy .
+      - run: uv run pytest -n auto tests/unit
+
+  # They need the `test` branch of Neon, whose address is a secret of the repository.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://nobody@localhost/unused
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      # Two runs at once use different schemas.
+      TEST_RUN_NAME: ci_${{ github.run_id }}
+    steps:
+      - name: Check that the test database is configured
+        id: database
+        run: |
+          if [ -n "$TEST_DATABASE_URL" ]; then
+            echo "is_configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Integration tests were skipped: the TEST_DATABASE_URL secret is missing."
+          fi
+        working-directory: .
+      - uses: actions/checkout@v7
+        if: steps.database.outputs.is_configured
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: steps.database.outputs.is_configured
+        with:
+          working-directory: backend
+          enable-cache: true
+      - run: uv sync --locked
+        if: steps.database.outputs.is_configured
+      - run: uv run pytest -n 12 tests/integration
+        if: steps.database.outputs.is_configured
+      - uses: actions/setup-node@v7
+        if: steps.database.outputs.is_configured
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - name: Run the browser tests
+        if: steps.database.outputs.is_configured
+        working-directory: e2e
+        run: |
+          npm ci --prefix ../frontend
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
