@@ -76,6 +76,7 @@ def list_games(
         user_id=user.id if user else None,
         search=search.strip() if search else None,
         game_list=game_list,
+        list_owner_ids=[user.id] if user else [],
         limit=GAMES_PER_PAGE + 1,
         offset=(page_number - 1) * GAMES_PER_PAGE,
     )

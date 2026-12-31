@@ -21,6 +21,11 @@ class GameList(StrEnum):
     WISHLIST = "wishlist"
 
 
+class GroupRole(StrEnum):
+    OWNER = "owner"
+    MEMBER = "member"
+
+
 class EmailDelivery(StrEnum):
     DISABLED = "disabled"
     CONSOLE = "console"
@@ -32,6 +37,7 @@ class EmailTemplate(StrEnum):
 
     WELCOME = "welcome"
     PASSWORD_RESET = "password_reset"
+    GROUP_INVITATION = "group_invitation"
 
 
 class EmailActionPurpose(StrEnum):
@@ -42,3 +48,4 @@ class RateLimitedAction(StrEnum):
     LOGIN = "login"
     REGISTRATION = "registration"
     PASSWORD_RESET_REQUEST = "password_reset_request"
+    EMAIL_INVITATION = "email_invitation"

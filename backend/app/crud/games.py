@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session, aliased
 
-from app.core.enums import GameList, GameNameKind
+from app.core.enums import GameList, GameNameKind, MatchMode
 from app.models.game import Game, GameExpansion, GameName
 from app.models.game_lists import GAME_LIST_MODELS
 
@@ -47,11 +47,13 @@ class SimilarName:
     name: str
 
 
-def _is_in_list(game_list: GameList, user_id: int | None) -> ColumnElement[bool]:
-    if user_id is None:
-        return false()
+def _is_in_any_list(game_list: GameList, user_ids: Collection[int]) -> ColumnElement[bool]:
     model = GAME_LIST_MODELS[game_list]
-    return exists().where(model.user_id == user_id, model.game_id == Game.id)
+    return exists().where(model.user_id.in_(user_ids), model.game_id == Game.id)
+
+
+def _is_in_list(game_list: GameList, user_id: int | None) -> ColumnElement[bool]:
+    return false() if user_id is None else _is_in_any_list(game_list, [user_id])
 
 
 def _select_game_rows(user_id: int | None) -> Select[Game, str, bool, bool, bool, bool]:
@@ -80,12 +82,14 @@ def list_game_rows(
     user_id: int | None,
     search: str | None,
     game_list: GameList | None,
+    list_owner_ids: Collection[int],
     limit: int,
     offset: int,
 ) -> list[GameRow]:
+    """With a list, only shows the games that any of its owners has in it."""
     statement = _select_game_rows(user_id)
     if game_list is not None:
-        statement = statement.where(_is_in_list(game_list, user_id))
+        statement = statement.where(_is_in_any_list(game_list, list_owner_ids))
     if search:
         searched_name = func.normalize_game_name(search)
         catalog_name = func.normalize_game_name(GameName.name)
@@ -122,6 +126,37 @@ def list_game_rows_by_id(
         _select_game_rows(user_id)
         .where(Game.id.in_(game_ids))
         .order_by(func.lower(PrimaryName.name), Game.id),
+    )
+
+
+def list_playable_game_rows(
+    database_session: Session,
+    *,
+    user_id: int,
+    owner_ids: Collection[int],
+    player_count: int | None,
+    available_minutes: int | None,
+    match_mode: MatchMode | None,
+) -> list[GameRow]:
+    """Games that fit. An unknown value never leaves a game out, and expansions are not alone."""
+    statement = _select_game_rows(user_id).where(
+        _is_in_any_list(GameList.COLLECTION, owner_ids),
+        ~exists().where(GameExpansion.expansion_game_id == Game.id),
+    )
+    if player_count is not None:
+        statement = statement.where(
+            func.coalesce(Game.minimum_players, player_count) <= player_count,
+            func.coalesce(Game.maximum_players, player_count) >= player_count,
+        )
+    if available_minutes is not None:
+        longest_time = func.coalesce(
+            Game.maximum_playing_minutes, Game.minimum_playing_minutes, available_minutes
+        )
+        statement = statement.where(longest_time <= available_minutes)
+    if match_mode is not None:
+        statement = statement.where(Game.default_match_mode == match_mode)
+    return _read_game_rows(
+        database_session, statement.order_by(func.lower(PrimaryName.name), Game.id)
     )
 
 

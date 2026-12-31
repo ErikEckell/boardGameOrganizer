@@ -41,6 +41,13 @@ Se actualiza en cada PR.
 - Listas personales: tengo, favoritos y deseos. Un juego que ya tienes sale de tus deseos.
 - Buscador que admite tildes y errores al escribir.
 
+### Fase 3: grupos
+
+- Grupos con un administrador. Si sale, el puesto pasa a quien lleva más tiempo, y un grupo vacío desaparece.
+- Invitación con un enlace que dura 7 días y se puede anular, para compartir o enviar por correo.
+- Lista del grupo: cada juego aparece una vez, con quiénes lo tienen. Igual con los deseos, y avisa si alguien ya tiene el juego.
+- ¿Qué jugamos hoy?: juegos que encajan según las personas, el tiempo y el modo, o uno al azar. La dificultad se añadirá con los datos de BGG.
+
 ## Pendiente de configurar
 
 | Qué | Estado | Variables |
@@ -91,7 +98,6 @@ Por ahora no se usa. Los datos completos necesitan el token.
 
 - **Fase 0:** integración continua.
 - **Fase 2:** búsqueda y portadas de BGG, cron de BGG y comando para unificar juegos repetidos.
-- **Fase 3:** grupos, invitaciones, lista unida y ¿Qué jugamos hoy?
 - **Fase 4:** partidas, invitados e invitación por correo.
 - **Fase 5:** reseñas, rankings, estadísticas, logros y resumen anual.
 - **Fase 6:** app instalable, accesibilidad, rendimiento y flujos completos con Playwright.

@@ -6,6 +6,10 @@ export const ROUTE_PATHS = {
   editGame: '/games/:gameId/edit',
   recordMatch: '/matches/new',
   groups: '/groups',
+  groupDetails: '/groups/:groupId',
+  /** The backend writes this path in the emails it sends. */
+  joinGroup: '/join/:code',
+  suggestions: '/what-to-play',
   profile: '/profile',
   login: '/login',
   register: '/register',
